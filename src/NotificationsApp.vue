@@ -26,7 +26,8 @@
 					v-if="notifications.length > 0"
 					class="notification-wrapper"
 					name="list"
-					tag="ul">
+					tag="ul"
+					:css="open">
 					<NotificationItem
 						v-if="hasThrottledPushNotifications"
 						:key="-2016"
@@ -37,7 +38,8 @@
 						:ref="(el) => setItemRef(el, notification.notificationId)"
 						:class="{ 'notification--new': notification.notificationId > lastOpenMaxId }"
 						:notification="notification"
-						@remove="onRemove(index)" />
+						@remove="onRemove(index)"
+						@close="open = false" />
 				</transition-group>
 
 				<!-- No notifications -->
