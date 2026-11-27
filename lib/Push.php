@@ -849,11 +849,8 @@ class Push {
 	 * @throws InvalidDeviceTokenException
 	 */
 	protected function validateTokenAndGetAge(int $tokenId): int {
-		// This is a web session token
-		if ($tokenId < 0) {
-			// Temporarily allowing all
-			return 0;
-		}
+		// Browser subscriptions store the negated session token id
+		$tokenId = abs($tokenId);
 
 		$age = $this->cache->get('t' . $tokenId);
 
@@ -1214,7 +1211,7 @@ class Push {
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
 		$result = $query->executeStatement() !== 0;
-		$this->cache->remove('t' . $tokenId);
+		$this->cache->remove('t' . abs($tokenId));
 		return $result;
 	}
 
