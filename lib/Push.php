@@ -372,7 +372,7 @@ class Push {
 			$this->notificationManager->preloadDataForParsing([$notification], $language, NotificationPreloadReason::Push);
 
 			try {
-				$notification = $this->notificationManager->prepare($notification, $language);
+				$notification = $this->notificationManager->prepare(clone $notification, $language);
 			} catch (AlreadyProcessedException|IncompleteParsedNotificationException|\InvalidArgumentException $e) {
 				// FIXME remove \InvalidArgumentException in Nextcloud 39
 				$this->printInfo('Error when preparing notification for push: ' . $e::class);
