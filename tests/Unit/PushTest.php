@@ -34,6 +34,7 @@ use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
+use OCP\Notification\AlreadyProcessedException;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use OCP\Security\ISecureRandom;
@@ -264,6 +265,66 @@ class PushTest extends TestCase {
 			->willThrowException(new \InvalidArgumentException());
 
 		$push->pushToDevice(1337, $notification);
+	}
+
+	public function testPushToDeviceParsesReusedNotificationForEachUser(): void {
+		$push = $this->getPush(['getProxyDevicesForUser', 'getWebPushDevicesForUser', 'proxyPushToDevice', 'webPushToDevice']);
+
+		$this->config
+			->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+
+		$this->userManager
+			->method('getExistingUser')
+			->willReturn($this->createStub(IUser::class));
+
+		$devices = [[
+			'proxyserver' => 'proxyserver1',
+			'token' => 'token1',
+		]];
+		$push->method('getProxyDevicesForUser')
+			->willReturn($devices);
+		$push->method('getWebPushDevicesForUser')
+			->willReturn([]);
+
+		$this->l10nFactory
+			->method('getUserLanguage')
+			->willReturn('en');
+
+		// Apps reuse one notification object for several users, the result
+		// of parsing it for one user must never be pushed to another one.
+		$this->notificationManager->expects($this->exactly(2))
+			->method('prepare')
+			->willReturnCallback(static function (INotification $notification, string $languageCode): INotification {
+				if ($notification->getUser() !== 'user1') {
+					throw new AlreadyProcessedException();
+				}
+				return $notification->setParsedSubject('Subject for ' . $notification->getUser());
+			});
+
+		$push->expects($this->once())
+			->method('proxyPushToDevice')
+			->with(
+				1,
+				$this->anything(),
+				$devices,
+				$this->callback(static fn (INotification $notification): bool => $notification->getUser() === 'user1'
+					&& $notification->getParsedSubject() === 'Subject for user1'),
+			);
+
+		$notification = \OCP\Server::get(INotificationManager::class)->createNotification();
+		$notification->setApp('someApp')
+			->setDateTime(new \DateTime())
+			->setObject('object', '42')
+			->setSubject('subject');
+
+		$notification->setUser('user1');
+		$push->pushToDevice(1, $notification);
+		$this->assertSame('', $notification->getParsedSubject());
+
+		$notification->setUser('user2');
+		$push->pushToDevice(2, $notification);
 	}
 
 	public function testProxyPushToDeviceInvalidToken(): void {
