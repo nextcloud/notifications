@@ -1206,12 +1206,14 @@ class Push {
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deleteWebPushToken(int $tokenId): bool {
+	public function deleteWebPushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_webpush')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . $tokenId);
+		return $result;
 	}
 
 	/**
@@ -1220,22 +1222,29 @@ class Push {
 	 */
 	protected function deleteWebPushTokenByEndpoint(#[\SensitiveParameter] string $endpoint): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_webpush')
+		$query->select('token')
+			->from('notifications_webpush')
 			->where($query->expr()->eq('endpoint', $query->createNamedParameter($endpoint)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deleteWebPushToken($tokenId);
 	}
 
 	/**
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deleteProxyPushToken(int $tokenId): bool {
+	public function deleteProxyPushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_pushhash')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . $tokenId);
+		return $result;
 	}
 
 	/**
@@ -1244,11 +1253,16 @@ class Push {
 	 */
 	protected function deleteProxyPushTokenByDeviceIdentifier(string $proxyServer, string $deviceIdentifier): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_pushhash')
+		$query->select('token')
+			->from('notifications_pushhash')
 			->where($query->expr()->eq('proxyserver', $query->createNamedParameter($proxyServer)))
 			->andWhere($query->expr()->eq('deviceidentifier', $query->createNamedParameter($deviceIdentifier)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deleteProxyPushToken($tokenId);
 	}
 
 	protected function createPushSubscriptionKey(): string {
