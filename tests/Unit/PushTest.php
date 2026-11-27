@@ -22,6 +22,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Token\IToken as OCPIToken;
+use OCP\Config\IUserConfig;
+use OCP\Config\ValueType;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -52,6 +54,7 @@ class PushTest extends TestCase {
 	protected IDBConnection $db;
 	protected INotificationManager&MockObject $notificationManager;
 	protected IConfig&MockObject $config;
+	protected IUserConfig&MockObject $userConfig;
 	protected IAppConfig&MockObject $appConfig;
 	protected IGlobalAppConfig&MockObject $globalAppConfig;
 	protected WebPushClient&MockObject $wpClient;
@@ -76,6 +79,7 @@ class PushTest extends TestCase {
 		$this->db = \OCP\Server::get(IDBConnection::class);
 		$this->notificationManager = $this->createMock(INotificationManager::class);
 		$this->config = $this->createMock(IConfig::class);
+		$this->userConfig = $this->createMock(IUserConfig::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->globalAppConfig = $this->createMock(IGlobalAppConfig::class);
 		$this->wpClient = $this->createMock(WebPushClient::class);
@@ -111,6 +115,7 @@ class PushTest extends TestCase {
 					$this->userManager,
 					$this->notificationManager,
 					$this->config,
+					$this->userConfig,
 					$this->appConfig,
 					$this->globalAppConfig,
 					$this->wpClient,
@@ -133,6 +138,7 @@ class PushTest extends TestCase {
 			$this->userManager,
 			$this->notificationManager,
 			$this->config,
+			$this->userConfig,
 			$this->appConfig,
 			$this->globalAppConfig,
 			$this->wpClient,
@@ -218,6 +224,86 @@ class PushTest extends TestCase {
 			->willReturn([]);
 
 		$push->pushToDevice(42, $notification);
+	}
+
+	public function testPushToDeviceDisabledUser(): void {
+		$push = $this->getPush(['getProxyDevicesForUser', 'getWebPushDevicesForUser']);
+
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getUser')
+			->willReturn('disabled');
+
+		$this->userManager->method('getExistingUser')
+			->willReturn($this->createStub(IUser::class));
+
+		$push->method('getWebPushDevicesForUser')
+			->willReturn([]);
+		$push->method('getProxyDevicesForUser')
+			->willReturn([[
+				'proxyserver' => 'proxyserver1',
+				'token' => 'token1',
+			]]);
+
+		$this->userConfig->expects($this->once())
+			->method('getValuesByUsers')
+			->with('core', 'enabled', ValueType::BOOL, ['disabled'])
+			->willReturn(['disabled' => false]);
+
+		$this->notificationManager->expects($this->never())
+			->method('prepare');
+
+		$push->pushToDevice(1337, $notification);
+		// Enabled state is cached
+		$push->pushToDevice(1338, $notification);
+	}
+
+	public function testFlushPayloadsLoadsEnabledStateOnlyForUsersWithDevices(): void {
+		$push = $this->getPush(['getProxyDevicesForUsers', 'getWebPushDevicesForUsers', 'webPushToDevice', 'proxyPushToDevice', 'sendNotificationsToProxies']);
+
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+		$this->userManager->method('getExistingUser')
+			->willReturn($this->createStub(IUser::class));
+		$this->userStatusManager->method('getUserStatuses')
+			->willReturn([]);
+
+		$notifications = [];
+		foreach (['enabled', 'disabled', 'nodevice'] as $userId) {
+			$notification = $this->createMock(INotification::class);
+			$notification->method('getUser')
+				->willReturn($userId);
+			$notification->method('isValidParsed')
+				->willReturn(true);
+			$notifications[$userId] = $notification;
+		}
+
+		$push->method('getWebPushDevicesForUsers')
+			->willReturn([]);
+		$push->method('getProxyDevicesForUsers')
+			->willReturn([
+				'enabled' => [['proxyserver' => 'proxyserver1', 'token' => 1]],
+				'disabled' => [['proxyserver' => 'proxyserver1', 'token' => 2]],
+			]);
+
+		$this->userConfig->expects($this->once())
+			->method('getValuesByUsers')
+			->with('core', 'enabled', ValueType::BOOL, ['enabled', 'disabled'])
+			->willReturn(['disabled' => false]);
+
+		$push->expects($this->once())
+			->method('proxyPushToDevice')
+			->with(1, $this->anything(), $this->anything(), $notifications['enabled']);
+
+		$push->deferPayloads();
+		$push->pushToDevice(1, $notifications['enabled']);
+		$push->pushToDevice(2, $notifications['disabled']);
+		$push->pushToDevice(3, $notifications['nodevice']);
+		$push->flushPayloads();
 	}
 
 	public function testPushToDeviceNotPrepared(): void {
