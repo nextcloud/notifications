@@ -780,12 +780,14 @@ class Push {
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deletePushToken(int $tokenId): bool {
+	public function deletePushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_pushhash')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . $tokenId);
+		return $result;
 	}
 
 	/**
@@ -794,11 +796,16 @@ class Push {
 	 */
 	protected function deletePushTokenByDeviceIdentifier(string $proxyServer, string $deviceIdentifier): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_pushhash')
+		$query->select('token')
+			->from('notifications_pushhash')
 			->where($query->expr()->eq('proxyserver', $query->createNamedParameter($proxyServer)))
 			->andWhere($query->expr()->eq('deviceidentifier', $query->createNamedParameter($deviceIdentifier)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deletePushToken($tokenId);
 	}
 
 	protected function createFakeUserObject(string $userId): IUser {
