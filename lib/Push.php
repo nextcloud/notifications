@@ -21,6 +21,8 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Exceptions\InvalidTokenException;
 use OCP\Authentication\Token\IToken;
+use OCP\Config\IUserConfig;
+use OCP\Config\ValueType;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -91,6 +93,10 @@ class Push {
 	 */
 	protected array $userStatuses = [];
 	/**
+	 * @psalm-var array<string, bool>
+	 */
+	protected array $userEnabled = [];
+	/**
 	 * @psalm-var array<string, list<array{id: int, uid: string, token: int, endpoint: string, ua_public: string, auth: string, app_types: string, activated: bool, activation_token: string}>>
 	 */
 	protected array $userWebPushDevices = [];
@@ -108,6 +114,7 @@ class Push {
 		protected IUserManager $userManager,
 		protected INotificationManager $notificationManager,
 		protected IConfig $config,
+		protected IUserConfig $userConfig,
 		protected IAppConfig $appConfig,
 		protected IGlobalAppConfig $globalAppConfig,
 		protected WebPushClient $wpClient,
@@ -164,6 +171,10 @@ class Push {
 			foreach ($missingProxyDevicesFor as $userId) {
 				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
 			}
+			$this->loadEnabledStates(array_filter(
+				$this->loadDevicesForUsers,
+				fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+			));
 			$this->loadDevicesForUsers = [];
 		}
 
@@ -203,6 +214,21 @@ class Push {
 		$this->deferPayloads = false;
 		$this->wpClient->flush(fn ($r) => $this->webPushCallback($r));
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadEnabledStates(array $userIds): void {
+		$missing = array_values(array_diff($userIds, array_keys($this->userEnabled)));
+		if (empty($missing)) {
+			return;
+		}
+
+		$values = $this->userConfig->getValuesByUsers('core', 'enabled', ValueType::BOOL, $missing);
+		foreach ($missing as $userId) {
+			$this->userEnabled[$userId] = ($values[$userId] ?? true) !== false;
+		}
 	}
 
 	/**
@@ -361,6 +387,12 @@ class Push {
 
 		if (empty($proxyDevices) && empty($webPushDevices)) {
 			$this->printInfo('<comment>No devices found for user</comment>');
+			return;
+		}
+
+		$this->loadEnabledStates([$notification->getUser()]);
+		if (!$this->userEnabled[$notification->getUser()]) {
+			$this->printInfo('<error>User is disabled - no push notifications will be sent</error>');
 			return;
 		}
 
