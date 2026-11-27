@@ -808,6 +808,13 @@ class Push {
 		return $this->deletePushToken($tokenId);
 	}
 
+	public function deleteDevicesForUser(string $uid): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_pushhash')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
+	}
+
 	protected function createFakeUserObject(string $userId): IUser {
 		return new FakeUser($userId);
 	}

@@ -11,6 +11,7 @@ namespace OCA\Notifications\Listener;
 
 use OCA\Notifications\Handler;
 use OCA\Notifications\Model\SettingsMapper;
+use OCA\Notifications\Push;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\UserDeletedEvent;
@@ -22,6 +23,7 @@ class UserDeletedListener implements IEventListener {
 	public function __construct(
 		private Handler $handler,
 		private SettingsMapper $settingsMapper,
+		private Push $push,
 	) {
 	}
 
@@ -35,5 +37,6 @@ class UserDeletedListener implements IEventListener {
 		$user = $event->getUser();
 		$this->handler->deleteByUser($user->getUID());
 		$this->settingsMapper->deleteSettingsByUser($user->getUID());
+		$this->push->deleteDevicesForUser($user->getUID());
 	}
 }
