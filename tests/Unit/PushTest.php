@@ -1573,14 +1573,23 @@ sd7MhWnjKf7EX9GJD0VhLabFY/KrloJkyL7gOY21xFvmnNqwvH60eOxbVPzlYjaN
 		self::invokePrivate($push, 'validateTokenAndGetAge', [42]);
 	}
 
-	public function testValidateTokenAndGetAgeSessionToken(): void {
-		$this->cache->expects($this->never())
-			->method('get');
-		$this->tokenProvider->expects($this->never())
-			->method('getTokenById');
+	public function testValidateTokenAndGetAgeBrowserSessionToken(): void {
+		$this->cache->expects($this->once())
+			->method('get')
+			->with('t42')
+			->willReturn(null);
+		$this->cache->expects($this->once())
+			->method('set')
+			->with('t42', 0, 600);
+
+		$this->tokenProvider->expects($this->once())
+			->method('getTokenById')
+			->with(42)
+			->willThrowException(new InvalidTokenException());
 
 		$push = $this->getPush();
-		$this->assertSame(0, self::invokePrivate($push, 'validateTokenAndGetAge', [-1]));
+		$this->expectException(InvalidDeviceTokenException::class);
+		self::invokePrivate($push, 'validateTokenAndGetAge', [-42]);
 	}
 
 	/**

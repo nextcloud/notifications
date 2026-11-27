@@ -34,5 +34,6 @@ class AuthTokenListener implements IEventListener {
 		$tokenId = $event->getToken()->getId();
 		$this->push->deleteProxyPushToken($tokenId);
 		$this->push->deleteWebPushToken($tokenId);
+		$this->push->deleteWebPushToken(-$tokenId);
 	}
 }
