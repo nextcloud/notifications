@@ -1200,6 +1200,18 @@ class Push {
 		return $devices;
 	}
 
+	public function deleteDevicesForUser(string $uid): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_pushhash')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
+
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_webpush')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
+	}
+
 	/**
 	 * @param int $tokenId
 	 * @return bool
