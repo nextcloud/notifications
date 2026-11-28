@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Notifications;
 
+use GuzzleHttp\Handler\CurlMultiHandler;
 use OCA\Notifications\Vendor\Base64Url\Base64Url;
 use OCA\Notifications\Vendor\GuzzleHttp\Psr7\HttpFactory;
 use OCA\Notifications\Vendor\Minishlink\WebPush\Subscription;
@@ -59,7 +60,10 @@ class WebPushClient {
 		if (isset($this->client)) {
 			return $this->client;
 		}
-		$adapter = new ClientAdapter($this->clientService->newClient());
+		// The default handler (CurlHandler) completes each request before the next one starts,
+		// so the asynchronous sends of flushPooled() would reach the devices one after another.
+		// With the multi handler a batch goes out to all devices at the same time.
+		$adapter = new ClientAdapter($this->clientService->newClient(new CurlMultiHandler()));
 		$factory = new HttpFactory();
 		$this->client = new WebPush(
 			auth: ['VAPID' => $this->vapid],
