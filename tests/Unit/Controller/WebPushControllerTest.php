@@ -62,8 +62,41 @@ class WebPushControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->appConfig->method('getAppValueBool')
-			->with('webpush_enabled')
-			->willReturn(true);
+			->willReturnMap([
+				['webpush_enabled', false, false, true],
+				['webpush_browsers_enabled', false, false, true],
+			]);
+	}
+
+	/**
+	 * Positive ids are app password tokens, negative ids browser session tokens
+	 */
+	protected function mockTokenId(int $tokenId, bool $tokenIsValid): void {
+		if ($tokenId === 0) {
+			$this->session->expects($this->never())
+				->method('get');
+			return;
+		}
+
+		$this->session->method('get')
+			->willReturnMap([
+				['app_password', $tokenId > 0 ? '12345-67890' : null],
+				['token-id', $tokenId > 0 ? $tokenId : null],
+			]);
+		$this->session->method('getId')
+			->willReturn('session-id');
+
+		$mocker = $this->tokenProvider->expects($this->once())
+			->method($tokenId > 0 ? 'getTokenById' : 'getToken')
+			->with($tokenId > 0 ? $tokenId : 'session-id');
+		if ($tokenIsValid) {
+			$token = $this->createMock(IToken::class);
+			$token->method('getId')
+				->willReturn(abs($tokenId));
+			$mocker->willReturn($token);
+		} else {
+			$mocker->willThrowException(new InvalidTokenException());
+		}
 	}
 
 	protected function getController(array $methods = []): WebPushController|MockObject {
@@ -245,6 +278,30 @@ class WebPushControllerTest extends TestCase {
 				[],
 				Http::STATUS_OK,
 			],
+			'invalid browser session' => [
+				'https://localhost/',
+				self::$uaPublicKey,
+				self::$auth,
+				'all',
+				true,
+				-23,
+				false,
+				0,
+				['message' => 'INVALID_SESSION_TOKEN'],
+				Http::STATUS_BAD_REQUEST,
+			],
+			'created browser' => [
+				'https://localhost/',
+				self::$uaPublicKey,
+				self::$auth,
+				'all',
+				true,
+				-23,
+				true,
+				0,
+				[],
+				Http::STATUS_CREATED,
+			],
 		];
 	}
 
@@ -266,23 +323,12 @@ class WebPushControllerTest extends TestCase {
 				->willReturn(null);
 		}
 
-		$this->session->expects($tokenId > 0 ? $this->atLeastOnce() : $this->never())
-			->method('get')
-			->willReturnMap([
-				['app_password', $tokenId > 0 ? '12345-67890' : null],
-				['token-id', $tokenId],
-			]);
+		$this->mockTokenId($tokenId, $tokenIsValid);
 
 		if ($tokenIsValid) {
-			$token = $this->createMock(IToken::class);
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willReturn($token);
-
 			$controller->expects($this->once())
 				->method('saveSubscription')
-				->with($user, $token, $endpoint, $uaPublicKey, $auth, $this->anything())
+				->with($user, $tokenId, $endpoint, $uaPublicKey, $auth, $this->anything())
 				->willReturn([NewSubStatus::from($subStatus), 'tok']);
 
 			if ($subStatus === 0) {
@@ -294,11 +340,6 @@ class WebPushControllerTest extends TestCase {
 		} else {
 			$controller->expects($this->never())
 				->method('saveSubscription');
-
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willThrowException(new InvalidTokenException());
 		}
 
 		$this->hostValidator->expects($this->any())
@@ -361,6 +402,22 @@ class WebPushControllerTest extends TestCase {
 				['message' => 'NO_PUSH_SUBSCRIPTION'],
 				Http::STATUS_NOT_FOUND,
 			],
+			'invalid browser session' => [
+				true,
+				-23,
+				false,
+				0,
+				['message' => 'INVALID_SESSION_TOKEN'],
+				Http::STATUS_BAD_REQUEST,
+			],
+			'created browser' => [
+				true,
+				-23,
+				true,
+				0,
+				[],
+				Http::STATUS_ACCEPTED,
+			],
 		];
 	}
 
@@ -381,32 +438,16 @@ class WebPushControllerTest extends TestCase {
 				->willReturn(null);
 		}
 
-		$this->session->expects($tokenId > 0 ? $this->atLeastOnce() : $this->never())
-			->method('get')
-			->willReturnMap([
-				['app_password', $tokenId > 0 ? '12345-67890' : null],
-				['token-id', $tokenId],
-			]);
+		$this->mockTokenId($tokenId, $tokenIsValid);
 
 		if ($tokenIsValid) {
-			$token = $this->createMock(IToken::class);
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willReturn($token);
-
 			$controller->expects($this->once())
 				->method('activateSubscription')
-				->with($user, $token, 'dummyToken')
+				->with($user, $tokenId, 'dummyToken')
 				->willReturn(ActivationSubStatus::from($subStatus));
 		} else {
 			$controller->expects($this->never())
 				->method('activateSubscription');
-
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willThrowException(new InvalidTokenException());
 		}
 
 		$response = $controller->activateWP('dummyToken');
@@ -449,6 +490,22 @@ class WebPushControllerTest extends TestCase {
 				[],
 				Http::STATUS_OK,
 			],
+			'invalid browser session' => [
+				true,
+				-23,
+				false,
+				null,
+				['message' => 'INVALID_SESSION_TOKEN'],
+				Http::STATUS_BAD_REQUEST,
+			],
+			'browser subscription deleted' => [
+				true,
+				-23,
+				true,
+				true,
+				[],
+				Http::STATUS_ACCEPTED,
+			],
 		];
 	}
 
@@ -469,30 +526,16 @@ class WebPushControllerTest extends TestCase {
 				->willReturn(null);
 		}
 
-		$this->session->expects($tokenId > 0 ? $this->once() : $this->never())
-			->method('get')
-			->with('token-id')
-			->willReturn($tokenId);
+		$this->mockTokenId($tokenId, $tokenIsValid);
 
 		if ($tokenIsValid) {
-			$token = $this->createMock(IToken::class);
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willReturn($token);
-
 			$controller->expects($this->once())
 				->method('deleteSubscription')
-				->with($user, $token)
+				->with($user, $tokenId)
 				->willReturn($subDeleted);
 		} else {
 			$controller->expects($this->never())
 				->method('deleteSubscription');
-
-			$this->tokenProvider->expects($this->any())
-				->method('getTokenById')
-				->with($tokenId)
-				->willThrowException(new InvalidTokenException());
 		}
 
 		$response = $controller->removeWP();
