@@ -21,6 +21,8 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Exceptions\InvalidTokenException;
 use OCP\Authentication\Token\IToken;
+use OCP\Config\IUserConfig;
+use OCP\Config\ValueType;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -92,6 +94,10 @@ class Push {
 	 */
 	protected array $userStatuses = [];
 	/**
+	 * @psalm-var array<string, bool>
+	 */
+	protected array $userEnabled = [];
+	/**
 	 * @psalm-var array<string, list<array{id: int, uid: string, token: int, endpoint: string, ua_public: string, auth: string, app_types: string, activated: bool, activation_token: string}>>
 	 */
 	protected array $userWebPushDevices = [];
@@ -109,6 +115,7 @@ class Push {
 		protected IUserManager $userManager,
 		protected INotificationManager $notificationManager,
 		protected IConfig $config,
+		protected IUserConfig $userConfig,
 		protected IAppConfig $appConfig,
 		protected IGlobalAppConfig $globalAppConfig,
 		protected WebPushClient $wpClient,
@@ -165,6 +172,10 @@ class Push {
 			foreach ($missingProxyDevicesFor as $userId) {
 				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
 			}
+			$this->loadEnabledStates(array_filter(
+				$this->loadDevicesForUsers,
+				fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+			));
 			$this->loadDevicesForUsers = [];
 		}
 
@@ -204,6 +215,21 @@ class Push {
 		$this->deferPayloads = false;
 		$this->wpClient->flush(fn ($r) => $this->webPushCallback($r));
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadEnabledStates(array $userIds): void {
+		$missing = array_values(array_diff($userIds, array_keys($this->userEnabled)));
+		if (empty($missing)) {
+			return;
+		}
+
+		$values = $this->userConfig->getValuesByUsers('core', 'enabled', ValueType::BOOL, $missing);
+		foreach ($missing as $userId) {
+			$this->userEnabled[$userId] = ($values[$userId] ?? true) !== false;
+		}
 	}
 
 	/**
@@ -361,6 +387,12 @@ class Push {
 
 		if (empty($proxyDevices) && empty($webPushDevices)) {
 			$this->printInfo('<comment>No devices found for user</comment>');
+			return;
+		}
+
+		$this->loadEnabledStates([$notification->getUser()]);
+		if (!$this->userEnabled[$notification->getUser()]) {
+			$this->printInfo('<error>User is disabled - no push notifications will be sent</error>');
 			return;
 		}
 
@@ -851,11 +883,8 @@ class Push {
 	 * @throws InvalidDeviceTokenException
 	 */
 	protected function validateTokenAndGetAge(int $tokenId): int {
-		// This is a web session token
-		if ($tokenId < 0) {
-			// Temporarily allowing all
-			return 0;
-		}
+		// Browser subscriptions store the negated session token id
+		$tokenId = abs($tokenId);
 
 		$age = $this->cache->get('t' . $tokenId);
 
@@ -1203,16 +1232,30 @@ class Push {
 		return $devices;
 	}
 
+	public function deleteDevicesForUser(string $uid): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_pushhash')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
+
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_webpush')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
+	}
+
 	/**
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deleteWebPushToken(int $tokenId): bool {
+	public function deleteWebPushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_webpush')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . abs($tokenId));
+		return $result;
 	}
 
 	/**
@@ -1221,22 +1264,29 @@ class Push {
 	 */
 	protected function deleteWebPushTokenByEndpoint(#[\SensitiveParameter] string $endpoint): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_webpush')
+		$query->select('token')
+			->from('notifications_webpush')
 			->where($query->expr()->eq('endpoint', $query->createNamedParameter($endpoint)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deleteWebPushToken($tokenId);
 	}
 
 	/**
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deleteProxyPushToken(int $tokenId): bool {
+	public function deleteProxyPushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_pushhash')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . $tokenId);
+		return $result;
 	}
 
 	/**
@@ -1245,11 +1295,16 @@ class Push {
 	 */
 	protected function deleteProxyPushTokenByDeviceIdentifier(string $proxyServer, string $deviceIdentifier): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_pushhash')
+		$query->select('token')
+			->from('notifications_pushhash')
 			->where($query->expr()->eq('proxyserver', $query->createNamedParameter($proxyServer)))
 			->andWhere($query->expr()->eq('deviceidentifier', $query->createNamedParameter($deviceIdentifier)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deleteProxyPushToken($tokenId);
 	}
 
 	protected function createPushSubscriptionKey(): string {
