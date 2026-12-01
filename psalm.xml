@@ -31,6 +31,7 @@
 		<MoreSpecificReturnType errorLevel="error"/>
 	</issueHandlers>
 	<stubs>
+		<file name="tests/stubs/oc_authentication_events.php" />
 		<file name="tests/stubs/oc_hooks_emitter.php" />
 	</stubs>
 </psalm>

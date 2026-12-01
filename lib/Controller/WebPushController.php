@@ -23,7 +23,6 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Authentication\Exceptions\InvalidTokenException;
-use OCP\Authentication\Token\IToken;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\IDBConnection;
@@ -32,6 +31,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\IRemoteHostValidator;
+use OCP\Session\Exceptions\SessionNotAvailableException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -119,22 +119,19 @@ class WebPushController extends OCSController {
 			return new DataResponse(['message' => 'TOO_MANY_APP_TYPES'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->session->get('app_password') === null) {
-			if (!$this->appConfig->getAppValueBool('webpush_browsers_enabled')) {
-				return new DataResponse(['message' => 'WEBPUSH_DISABLED'], Http::STATUS_FORBIDDEN);
-			}
-			$token = $this->session;
-		} else {
-			try {
-				$tokenId = $this->session->get('token-id');
-				$token = $this->tokenProvider->getTokenById($tokenId);
-			} catch (InvalidTokenException $e) {
-				$this->logger->error('Invalid token exception', ['exception' => $e]);
-				return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
-			}
+		if ($this->session->get('app_password') === null
+			&& !$this->appConfig->getAppValueBool('webpush_browsers_enabled')) {
+			return new DataResponse(['message' => 'WEBPUSH_DISABLED'], Http::STATUS_FORBIDDEN);
 		}
 
-		[$status, $activationToken] = $this->saveSubscription($user, $token, $endpoint, $uaPublicKey, $auth, $appTypes);
+		try {
+			$tokenId = $this->getTokenId();
+		} catch (InvalidTokenException $e) {
+			$this->logger->error('Invalid token exception', ['exception' => $e]);
+			return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
+		}
+
+		[$status, $activationToken] = $this->saveSubscription($user, $tokenId, $endpoint, $uaPublicKey, $auth, $appTypes);
 
 		if ($status === NewSubStatus::CREATED) {
 			$wp = $this->getWPClient();
@@ -174,22 +171,19 @@ class WebPushController extends OCSController {
 			return new DataResponse([], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->session->get('app_password') === null) {
-			if (!$this->appConfig->getAppValueBool('webpush_browsers_enabled')) {
-				return new DataResponse(['message' => 'WEBPUSH_DISABLED'], Http::STATUS_FORBIDDEN);
-			}
-			$token = $this->session;
-		} else {
-			try {
-				$tokenId = $this->session->get('token-id');
-				$token = $this->tokenProvider->getTokenById($tokenId);
-			} catch (InvalidTokenException $e) {
-				$this->logger->error('Invalid token exception', ['exception' => $e]);
-				return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
-			}
+		if ($this->session->get('app_password') === null
+			&& !$this->appConfig->getAppValueBool('webpush_browsers_enabled')) {
+			return new DataResponse(['message' => 'WEBPUSH_DISABLED'], Http::STATUS_FORBIDDEN);
 		}
 
-		$status = $this->activateSubscription($user, $token, $activationToken);
+		try {
+			$tokenId = $this->getTokenId();
+		} catch (InvalidTokenException $e) {
+			$this->logger->error('Invalid token exception', ['exception' => $e]);
+			return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$status = $this->activateSubscription($user, $tokenId, $activationToken);
 
 		return match($status) {
 			ActivationSubStatus::OK => new DataResponse([], Http::STATUS_OK),
@@ -217,19 +211,14 @@ class WebPushController extends OCSController {
 			return new DataResponse([], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$tokenId = $this->session->get('token-id');
-		if (\is_null($tokenId)) {
-			$token = $this->session;
-		} else {
-			try {
-				$token = $this->tokenProvider->getTokenById($tokenId);
-			} catch (InvalidTokenException $e) {
-				$this->logger->error('Invalid token exception', ['exception' => $e]);
-				return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
-			}
+		try {
+			$tokenId = $this->getTokenId();
+		} catch (InvalidTokenException $e) {
+			$this->logger->error('Invalid token exception', ['exception' => $e]);
+			return new DataResponse(['message' => 'INVALID_SESSION_TOKEN'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->deleteSubscription($user, $token)) {
+		if ($this->deleteSubscription($user, $tokenId)) {
 			return new DataResponse([], Http::STATUS_ACCEPTED);
 		}
 
@@ -247,12 +236,12 @@ class WebPushController extends OCSController {
 	 * - CREATED if the user didn't have an activated subscription with this endpoint, pubkey and auth
 	 * - UPDATED if the subscription has been updated (use to change appTypes)
 	 */
-	protected function saveSubscription(IUser $user, IToken|ISession $token, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, string $appTypes): array {
+	protected function saveSubscription(IUser $user, int $tokenId, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, string $appTypes): array {
 		$query = $this->db->getQueryBuilder();
 		$query->select('*')
 			->from('notifications_webpush')
 			->where($query->expr()->eq('uid', $query->createNamedParameter($user->getUID())))
-			->andWhere($query->expr()->eq('token', $query->createNamedParameter($this->getId($token))))
+			->andWhere($query->expr()->eq('token', $query->createNamedParameter($tokenId)))
 			->andWhere($query->expr()->eq('endpoint', $query->createNamedParameter($endpoint)))
 			->andWhere($query->expr()->eq('ua_public', $query->createNamedParameter($uaPublicKey)))
 			->andWhere($query->expr()->eq('auth', $query->createNamedParameter($auth)))
@@ -263,15 +252,15 @@ class WebPushController extends OCSController {
 
 		if (!$row) {
 			// In case the user has already a subscription, but inactive or with a different endpoint, pubkey or auth secret
-			$this->deleteSubscription($user, $token);
+			$this->deleteSubscription($user, $tokenId);
 			$activationToken = Uuid::v4()->toRfc4122();
-			if ($this->insertSubscription($user, $token, $endpoint, $uaPublicKey, $auth, $activationToken, $appTypes)) {
+			if ($this->insertSubscription($user, $tokenId, $endpoint, $uaPublicKey, $auth, $activationToken, $appTypes)) {
 				return [NewSubStatus::CREATED, $activationToken];
 			}
 			return [NewSubStatus::ERROR, null];
 		}
 
-		if ($this->updateSubscription($user, $token, $endpoint, $uaPublicKey, $auth, $appTypes)) {
+		if ($this->updateSubscription($user, $tokenId, $endpoint, $uaPublicKey, $auth, $appTypes)) {
 			return [NewSubStatus::UPDATED, null];
 		}
 		return [NewSubStatus::ERROR, null];
@@ -285,12 +274,12 @@ class WebPushController extends OCSController {
 	 * - NO_TOKEN if we don't have this token
 	 * - NO_SUB if we don't have this subscription
 	 */
-	protected function activateSubscription(IUser $user, IToken|ISession $token, #[\SensitiveParameter] string $activationToken): ActivationSubStatus {
+	protected function activateSubscription(IUser $user, int $tokenId, #[\SensitiveParameter] string $activationToken): ActivationSubStatus {
 		$query = $this->db->getQueryBuilder();
 		$query->select('*')
 			->from('notifications_webpush')
 			->where($query->expr()->eq('uid', $query->createNamedParameter($user->getUID())))
-			->andWhere($query->expr()->eq('token', $query->createNamedParameter($this->getId($token))));
+			->andWhere($query->expr()->eq('token', $query->createNamedParameter($tokenId)));
 		$result = $query->executeQuery();
 		$row = $result->fetch();
 		$result->closeCursor();
@@ -306,7 +295,7 @@ class WebPushController extends OCSController {
 		$query->update('notifications_webpush')
 			->set('activated', $query->createNamedParameter(true))
 			->where($query->expr()->eq('uid', $query->createNamedParameter($user->getUID())))
-			->andWhere($query->expr()->eq('token', $query->createNamedParameter($this->getId($token), IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)))
 			->andWhere($query->expr()->eq('activation_token', $query->createNamedParameter($activationToken)));
 
 		if ($query->executeStatement() !== 0) {
@@ -319,12 +308,12 @@ class WebPushController extends OCSController {
 	 * @param string $appTypes comma separated list of types
 	 * @return bool If the entry was created
 	 */
-	protected function insertSubscription(IUser $user, IToken|ISession $token, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, #[\SensitiveParameter] string $activationToken, string $appTypes): bool {
+	protected function insertSubscription(IUser $user, int $tokenId, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, #[\SensitiveParameter] string $activationToken, string $appTypes): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->insert('notifications_webpush')
 			->values([
 				'uid' => $query->createNamedParameter($user->getUID()),
-				'token' => $query->createNamedParameter($this->getId($token), IQueryBuilder::PARAM_INT),
+				'token' => $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT),
 				'endpoint' => $query->createNamedParameter($endpoint),
 				'ua_public' => $query->createNamedParameter($uaPublicKey),
 				'auth' => $query->createNamedParameter($auth),
@@ -338,7 +327,7 @@ class WebPushController extends OCSController {
 	 * @param string $appTypes comma separated list of types
 	 * @return bool If the entry was updated
 	 */
-	protected function updateSubscription(IUser $user, IToken|ISession $token, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, string $appTypes): bool {
+	protected function updateSubscription(IUser $user, int $tokenId, #[\SensitiveParameter] string $endpoint, string $uaPublicKey, #[\SensitiveParameter] string $auth, string $appTypes): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->update('notifications_webpush')
 			->set('endpoint', $query->createNamedParameter($endpoint))
@@ -346,7 +335,7 @@ class WebPushController extends OCSController {
 			->set('auth', $query->createNamedParameter($auth))
 			->set('app_types', $query->createNamedParameter($appTypes))
 			->where($query->expr()->eq('uid', $query->createNamedParameter($user->getUID())))
-			->andWhere($query->expr()->eq('token', $query->createNamedParameter($this->getId($token), IQueryBuilder::PARAM_INT)));
+			->andWhere($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
 		return $query->executeStatement() !== 0;
 	}
@@ -354,23 +343,33 @@ class WebPushController extends OCSController {
 	/**
 	 * @return bool If the entry was deleted
 	 */
-	protected function deleteSubscription(IUser $user, IToken|ISession $token): bool {
+	protected function deleteSubscription(IUser $user, int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_webpush')
 			->where($query->expr()->eq('uid', $query->createNamedParameter($user->getUID())))
-			->andWhere($query->expr()->eq('token', $query->createNamedParameter($this->getId($token), IQueryBuilder::PARAM_INT)));
+			->andWhere($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
 		return $query->executeStatement() !== 0;
 	}
 
 	/**
-	 * @return Int tokenId from IToken or ISession, negative in case of Session id, positive otherwise
+	 * @return int Auth token id of the current request, negated for browser sessions
+	 * @throws InvalidTokenException
 	 */
-	private function getId(IToken|ISession $token): Int {
-		return match(true) {
-			$token instanceof IToken => $token->getId(),
-			// (-id - 1) to avoid session with id = 0
-			$token instanceof ISession => -1 - (int)$token->getId(),
-		};
+	private function getTokenId(): int {
+		if ($this->session->get('app_password') !== null) {
+			$tokenId = $this->session->get('token-id');
+			if (!\is_int($tokenId)) {
+				throw new InvalidTokenException('No app password token');
+			}
+			return $this->tokenProvider->getTokenById($tokenId)->getId();
+		}
+
+		try {
+			$sessionId = $this->session->getId();
+		} catch (SessionNotAvailableException $e) {
+			throw new InvalidTokenException('No session', previous: $e);
+		}
+		return -$this->tokenProvider->getToken($sessionId)->getId();
 	}
 }

@@ -9,9 +9,11 @@ declare(strict_types=1);
 
 namespace OCA\Notifications\AppInfo;
 
+use OC\Authentication\Events\RemoteWipeMarked;
 use OCA\Notifications\App;
 use OCA\Notifications\Capabilities;
 use OCA\Notifications\Listener\AddMissingIndicesListener;
+use OCA\Notifications\Listener\AuthTokenListener;
 use OCA\Notifications\Listener\BeforeTemplateRenderedListener;
 use OCA\Notifications\Listener\CSPListener;
 use OCA\Notifications\Listener\UserCreatedListener;
@@ -22,6 +24,7 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use OCP\Authentication\Events\TokenInvalidatedEvent;
 use OCP\DB\Events\AddMissingIndicesEvent;
 use OCP\Notification\IManager;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
@@ -48,6 +51,8 @@ class Application extends \OCP\AppFramework\App implements IBootstrap {
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, BeforeTemplateRenderedListener::class);
 		$context->registerEventListener(UserCreatedEvent::class, UserCreatedListener::class);
+		$context->registerEventListener(RemoteWipeMarked::class, AuthTokenListener::class);
+		$context->registerEventListener(TokenInvalidatedEvent::class, AuthTokenListener::class);
 	}
 
 	#[\Override]
