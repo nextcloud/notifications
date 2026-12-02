@@ -20,6 +20,8 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Exceptions\InvalidTokenException;
 use OCP\Authentication\Token\IToken;
+use OCP\Config\IUserConfig;
+use OCP\Config\ValueType;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\ICache;
@@ -69,6 +71,10 @@ class Push {
 	 */
 	protected array $userStatuses = [];
 	/**
+	 * @psalm-var array<string, bool>
+	 */
+	protected array $userEnabled = [];
+	/**
 	 * @psalm-var array<string, list<array{id: int, uid: string, token: int, deviceidentifier: string, devicepublickey: string, devicepublickeyhash: string, pushtokenhash: string, proxyserver: string, apptype: string}>>
 	 */
 	protected array $userDevices = [];
@@ -81,6 +87,7 @@ class Push {
 		protected IDBConnection $db,
 		protected INotificationManager $notificationManager,
 		protected IConfig $config,
+		protected IUserConfig $userConfig,
 		protected IAppConfig $appConfig,
 		protected IProvider $tokenProvider,
 		protected Manager $keyManager,
@@ -128,6 +135,10 @@ class Push {
 			foreach ($missingDevicesFor as $userId) {
 				$this->userDevices[$userId] = $newUserDevices[$userId] ?? [];
 			}
+			$this->loadEnabledStates(array_filter(
+				$this->loadDevicesForUsers,
+				fn (string $userId): bool => !empty($this->userDevices[$userId]),
+			));
 			$this->loadDevicesForUsers = [];
 		}
 
@@ -172,6 +183,21 @@ class Push {
 
 		$this->deferPayloads = false;
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadEnabledStates(array $userIds): void {
+		$missing = array_values(array_diff($userIds, array_keys($this->userEnabled)));
+		if (empty($missing)) {
+			return;
+		}
+
+		$values = $this->userConfig->getValuesByUsers('core', 'enabled', ValueType::BOOL, $missing);
+		foreach ($missing as $userId) {
+			$this->userEnabled[$userId] = ($values[$userId] ?? true) !== false;
+		}
 	}
 
 	/**
@@ -249,6 +275,12 @@ class Push {
 
 		if (empty($devices)) {
 			$this->printInfo('<comment>No devices found for user</comment>');
+			return;
+		}
+
+		$this->loadEnabledStates([$notification->getUser()]);
+		if (!$this->userEnabled[$notification->getUser()]) {
+			$this->printInfo('<error>User is disabled - no push notifications will be sent</error>');
 			return;
 		}
 
@@ -780,12 +812,14 @@ class Push {
 	 * @param int $tokenId
 	 * @return bool
 	 */
-	protected function deletePushToken(int $tokenId): bool {
+	public function deletePushToken(int $tokenId): bool {
 		$query = $this->db->getQueryBuilder();
 		$query->delete('notifications_pushhash')
 			->where($query->expr()->eq('token', $query->createNamedParameter($tokenId, IQueryBuilder::PARAM_INT)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeStatement() !== 0;
+		$this->cache->remove('t' . $tokenId);
+		return $result;
 	}
 
 	/**
@@ -794,11 +828,23 @@ class Push {
 	 */
 	protected function deletePushTokenByDeviceIdentifier(string $proxyServer, string $deviceIdentifier): bool {
 		$query = $this->db->getQueryBuilder();
-		$query->delete('notifications_pushhash')
+		$query->select('token')
+			->from('notifications_pushhash')
 			->where($query->expr()->eq('proxyserver', $query->createNamedParameter($proxyServer)))
 			->andWhere($query->expr()->eq('deviceidentifier', $query->createNamedParameter($deviceIdentifier)));
 
-		return $query->executeStatement() !== 0;
+		$result = $query->executeQuery();
+		$tokenId = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $this->deletePushToken($tokenId);
+	}
+
+	public function deleteDevicesForUser(string $uid): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete('notifications_pushhash')
+			->where($query->expr()->eq('uid', $query->createNamedParameter($uid)));
+		$query->executeStatement();
 	}
 
 	protected function createFakeUserObject(string $userId): IUser {
