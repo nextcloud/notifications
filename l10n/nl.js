@@ -15,7 +15,7 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Pushmeldingen - Beleid voor redelijk gebruik",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH sponsort een gratis pushmeldingsgateway voor particuliere gebruikers. Om een goede service te garanderen, beperkt de gateway het aantal pushmeldingen per server en voor deze server werd de limiet bereikt. Voor zakelijke gebruikers is een meer schaalbare gateway beschikbaar.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Deze app levert de back-end en front-end voor de meldingen-API in Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Deze app biedt een backend en frontend voor de meldingen-API die beschikbaar is in Nextcloud.\n\t\tDe API wordt gebruikt door andere apps om meldingen aan de gebruikers te geven en aan clients over diverse zaken. Enkele voorbeelden zijn: \n\n📬 Federatief delen van bestanden: je hebt een nieuwe externe share ontvangen\n\n📑 Reacties: een andere gebruiker heeft je genoemd in een opmerking bij een bestand\n\n🚢 Update-melding: beschikbare update voor een app of nextcloud zelf\n\n📣 Aankondigingscentrum: er is een aankondiging door een beheerder",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Deze app biedt een backend en frontend voor de meldingen-API die beschikbaar is in Nextcloud.\n\t\tAndere apps gebruiken de API om gebruikers in de webinterface en de synchronisatieclients over allerlei zaken te informeren. Enkele voorbeelden:\n\n📬 Federatief delen van bestanden: je hebt een nieuwe externe deling ontvangen\n\n📑 Reacties: een andere gebruiker heeft je genoemd in een opmerking bij een bestand\n\n🚢 Update-melding: beschikbare update voor een app of nextcloud zelf\n\n📣 Aankondigingscentrum: er is een aankondiging door een beheerder",
     "Failed to perform action" : "Actie uitvoeren mislukt",
     "Dismiss" : "Wissen",
     "Contact Nextcloud GmbH" : "Contact Nextcloud GmbH",
@@ -26,14 +26,14 @@ OC.L10N.register(
     "No notifications" : "Geen meldingen",
     "Failed to dismiss all notifications" : "Alle meldingen wissen mislukt",
     "Failed to dismiss notification" : "Niet gelukt om melding te wissen",
-    "Dismiss all notifications" : "Wis alle meldingen",
+    "Dismiss all notifications" : "Alle meldingen sluiten",
     "Never" : "Nooit",
     "1 hour" : "1 uur",
     "3 hours" : "3 uur",
     "1 day" : "1 dag",
     "1 week" : "1 week",
     "Your settings have been updated." : "Je instellingen zijn bijgewerkt.",
-    "An error occurred while updating your settings." : "Fout opgetreden bij het updaten van je instellingen.",
+    "An error occurred while updating your settings." : "Er is een fout opgetreden bij het bijwerken van je instellingen.",
     "Notifications defaults" : "Notificaties standaardinstellingen",
     "Configure the default notification settings" : "Configureer de standaard meldingen instellingen",
     "Send email reminders about unhandled notifications after:" : "Verzend e-mailherinneringen over onverwerkte meldingen na:",
@@ -48,6 +48,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Je moet je e-mailadres instellen voor je meldingse-mails kunt ontvangen.",
     "Also repeat sound on a secondary speaker" : "Geluid ook herhalen op een secundaire luidspreker",
     "Selection of the speaker device is currently not supported by Safari" : "Selectie van het luidsprekerapparaat wordt momenteel niet ondersteund door Safari",
-    "Select a device" : "Selecteer een apparaat"
+    "Select a device" : "Apparaat selecteren"
 },
 "nplurals=2; plural=(n != 1);");
