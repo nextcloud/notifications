@@ -82,9 +82,21 @@
 				</NcEmptyContent>
 			</transition>
 
-			<!-- Dismiss all -->
-			<div v-if="notifications.length > 0" class="dismiss-all">
+			<div class="notification-footer">
 				<NcButton
+					variant="tertiary"
+					:href="settingsUrl"
+					:aria-label="notifications.length > 0 ? t('notifications', 'Notification settings') : undefined"
+					:title="notifications.length > 0 ? t('notifications', 'Notification settings') : undefined">
+					<template #icon>
+						<IconCogOutline :size="20" />
+					</template>
+					<template v-if="notifications.length === 0">
+						{{ t('notifications', 'Notification settings') }}
+					</template>
+				</NcButton>
+				<NcButton
+					v-if="notifications.length > 0"
 					variant="tertiary"
 					wide
 					@click="onDismissAll">
@@ -107,12 +119,13 @@ import { emit, subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { listen } from '@nextcloud/notify_push'
-import { generateOcsUrl, imagePath } from '@nextcloud/router'
+import { generateOcsUrl, generateUrl, imagePath } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcHeaderMenu from '@nextcloud/vue/components/NcHeaderMenu'
 import IconBellOutline from 'vue-material-design-icons/BellOutline.vue'
 import IconClose from 'vue-material-design-icons/Close.vue'
+import IconCogOutline from 'vue-material-design-icons/CogOutline.vue'
 import IconMessageOutline from 'vue-material-design-icons/MessageOutline.vue'
 import IconNotification from './Components/IconNotification.vue'
 import NotificationItem from './Components/NotificationItem.vue'
@@ -152,6 +165,7 @@ export default {
 	components: {
 		IconBellOutline,
 		IconClose,
+		IconCogOutline,
 		IconMessageOutline,
 		IconNotification,
 		NcButton,
@@ -176,6 +190,7 @@ export default {
 			fairUsePolicyNotification,
 			hasThrottledPushNotifications,
 			itemRefs,
+			settingsUrl: generateUrl('/settings/user/notifications'),
 			setItemRef,
 		}
 	},
@@ -668,9 +683,15 @@ export default {
 		overflow-y: auto;
 	}
 
-	.dismiss-all {
+	.notification-footer {
+		display: flex;
+		gap: var(--default-grid-baseline);
 		padding: calc(2 * var(--default-grid-baseline));
 		border-top: 1px solid var(--color-border);
+
+		> :first-child {
+			flex-shrink: 0;
+		}
 	}
 }
 
