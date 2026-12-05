@@ -6,7 +6,7 @@
 		"sort-packages": true
 	},
 	"require-dev": {
-		"behat/behat": "^4.0.0",
+		"behat/behat": "^4.1.1",
 		"guzzlehttp/guzzle": "^8.5.2",
 		"phpunit/phpunit": "^12.5.29"
 	}
