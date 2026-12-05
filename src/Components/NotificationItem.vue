@@ -232,6 +232,12 @@ export default {
 		},
 
 		onClickMessage(e) {
+			// Keep text selection from toggling the collapsed message.
+			const selection = window.getSelection()
+			if (selection && !selection.isCollapsed && e.currentTarget.contains(selection.anchorNode)) {
+				return
+			}
+
 			if (e.target.closest('.rich-text--wrapper')) {
 				// Vue RichText
 				this.showFullMessage = !this.showFullMessage
