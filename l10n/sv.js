@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Pushaviseringar – policy för skälig användning",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH sponsrar en gratis gateway för pushaviseringar för privata användare. För att säkerställa god service begränsar gatewayen antalet pushaviseringar per server och gränsen nåddes för denna server. För företagsanvändare finns en mer skalbar gateway tillgänglig.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Denna app tillhandahåller en backend och frontend för aviserings-API:et i Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Den här appen tillhandahåller en backend och frontend för aviserings-API:et i Nextcloud.\n\t\tAPI:et används av andra appar för att meddela användare i webbgränssnittet och synkroniseringsklienter om olika saker. Några exempel är:\n\n📬 Federerad fildelning: Du har fått en ny fjärrdelning\n\n📑 Kommentarer: En annan användare nämnde dig i en kommentar till en fil\n\n🚢 Uppdateringar: Tillgänglig uppdatering för en app eller Nextcloud\n\n📣 Meddelandecentralen: Ett meddelande publicerades av en administratör",
     "Failed to perform action" : "Det gick inte att utföra åtgärden",
     "Dismiss" : "Avfärda",
     "Contact Nextcloud GmbH" : "Kontakta Nextcloud GmbH",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Inga aviseringar",
     "Failed to dismiss all notifications" : "Det gick inte att avfärda alla aviseringar",
     "Failed to dismiss notification" : "Det gick inte att avfärda aviseringen",
+    "Notification settings" : "Aviseringsinställningar",
     "Dismiss all notifications" : "Avfärda alla aviseringar",
     "Never" : "Aldrig",
     "1 hour" : "1 timme",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Du måste ställa in din e-postadress innan du kan ta emot aviseringar via e-post.",
     "Also repeat sound on a secondary speaker" : "Upprepa även ljudet på en sekundär högtalare",
     "Selection of the speaker device is currently not supported by Safari" : "Val av högtalarenhet stöds för närvarande inte av Safari",
-    "Select a device" : "Välj en enhet"
+    "Select a device" : "Välj en enhet",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Den här appen tillhandahåller en backend och frontend för aviserings-API:et i Nextcloud.\n\t\tAPI:et används av andra appar för att meddela användare i webbgränssnittet och synkroniseringsklienter om olika saker. Några exempel är:\n\n📬 Federerad fildelning: Du har fått en ny fjärrdelning\n\n📑 Kommentarer: En annan användare nämnde dig i en kommentar till en fil\n\n🚢 Uppdateringar: Tillgänglig uppdatering för en app eller Nextcloud\n\n📣 Meddelandecentralen: Ett meddelande publicerades av en administratör"
 },
 "nplurals=2; plural=(n != 1);");

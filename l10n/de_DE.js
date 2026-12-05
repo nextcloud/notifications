@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Push-Benachrichtigungen – Fair-Use-Richtlinie",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Die Nextcloud GmbH sponsert ein kostenloses Push-Benachrichtigungs-Gateway für Privatanwender. Um einen guten Service zu gewährleisten, begrenzt das Gateway die Anzahl der Push-Benachrichtigungen pro Server und das Limit wurde für diesen Server erreicht. Für Unternehmensbenutzer steht ein besser skalierbares Gateway zur Verfügung.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Diese App bietet ein Backend und ein Frontend für die in Nextcloud verfügbare Benachrichtigungs-API.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Diese App bietet ein Backend und Frontend für die in Nextcloud verfügbare Benachrichtigungs-API.\nDie API wird von anderen Apps genutzt, um Benutzer in der Weboberfläche und Synchronisierungsclients über verschiedene Dinge zu informieren. Einige Beispiele sind:\n\n📬 Cloud übergreifendes Datei-Teilen: Sie haben eine neue extern geteilte Datei empfangen\n\n📑 Kommentare: Ein anderer Benutzer erwähnt Sie in einem Kommentar zu einer Datei\n\n🚢 Aktualisierungsbenachrichtigungen: Verfügbare Aktualisierung für eine App oder Nextcloud\n\n📣 Ankündigungscenter: Eine Ankündigung wurde durch die Administration gepostet",
     "Failed to perform action" : "Aktion konnte nicht ausgeführt werden",
     "Dismiss" : "Verwerfen",
     "Contact Nextcloud GmbH" : "Kontaktieren Sie die Nextcloud GmbH",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Keine Benachrichtigungen",
     "Failed to dismiss all notifications" : "Es konnten nicht alle Benachrichtigungen verworfen werden",
     "Failed to dismiss notification" : "Benachrichtigung konnte nicht verworfen werden",
+    "Notification settings" : "Benachrichtigungseinstellungen",
     "Dismiss all notifications" : "Alle Benachrichtigungen verwerfen",
     "Never" : "Niemals",
     "1 hour" : "1 Stunde",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Bevor Sie E-Mail-Benachrichtigungen empfangen können, müssen Sie Ihre E-Mail-Adresse einrichten.",
     "Also repeat sound on a secondary speaker" : "Ton auch auf einem zweiten Lautsprecher wiederholen",
     "Selection of the speaker device is currently not supported by Safari" : "Die Auswahl des Lautsprechergeräts wird aktuell von Safari nicht unterstützt",
-    "Select a device" : "Ein Gerät auswählen"
+    "Select a device" : "Ein Gerät auswählen",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Diese App bietet ein Backend und Frontend für die in Nextcloud verfügbare Benachrichtigungs-API.\nDie API wird von anderen Apps genutzt, um Benutzer in der Weboberfläche und Synchronisierungsclients über verschiedene Dinge zu informieren. Einige Beispiele sind:\n\n📬 Cloud übergreifendes Datei-Teilen: Sie haben eine neue extern geteilte Datei empfangen\n\n📑 Kommentare: Ein anderer Benutzer erwähnt Sie in einem Kommentar zu einer Datei\n\n🚢 Aktualisierungsbenachrichtigungen: Verfügbare Aktualisierung für eine App oder Nextcloud\n\n📣 Ankündigungscenter: Eine Ankündigung wurde durch die Administration gepostet"
 },
 "nplurals=2; plural=(n != 1);");
