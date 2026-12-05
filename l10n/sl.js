@@ -13,7 +13,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Potisno obveščanje – pravila o pošteni rabi",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Družba Nextcloud GmbH podpira brezplačna potisna obvestila za zasebne uporabnike. Za zagotavljanje kakovostne storitve je število potisnih obvestil na strežnik omejeno. Za poslovne uporabnike je na voljo prilagojena različica.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Program podpira ozadnji program in vmesnik API za obvestila Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Program omogoča ozadnji program in vmesnik API za okolje Nextcloud.\n\t\tVmesnik API uporabljajo drugi programi za prikaz obvestil uporabnikom v spletnem vmesniku in za usklajevanje različnih podatkov z odjemalci, kot so:\n\n📬 Zvezna souporaba datotek: prejetje oddaljene mape v souporabo\n\n📑 Opombe: uporabnik omeni drugega uporabnika pri urejanju datotek\n\n🚢 Obvestila o posodobitvah: razpoložljive posodobitve programov in okolja Nextcloud\n\n📣 Središče za objave: objave in obvestila, ki jih pošilja skrbnik sistema",
     "Failed to perform action" : "Izvajanje dejanja je spodletelo",
     "Dismiss" : "Opusti",
     "Contact Nextcloud GmbH" : "Stopite v stik z Nextcloud GmbH",
@@ -24,6 +23,7 @@ OC.L10N.register(
     "No notifications" : "Ni obvestil",
     "Failed to dismiss all notifications" : "Opuščanje obvestil je spodletelo!",
     "Failed to dismiss notification" : "Opuščanje obvestila je spodletelo!",
+    "Notification settings" : "Nastavitve obveščanja",
     "Dismiss all notifications" : "Opusti vsa obvestila",
     "Never" : "nikoli",
     "1 hour" : "po 1 uri",
@@ -38,6 +38,7 @@ OC.L10N.register(
     "Play sound when a call started (requires Nextcloud Talk)" : "Predvajaj zvok ob prejetem klicu (zahteva nameščen program Nextcloud Talk)",
     "None" : "Brez",
     "You need to set up your email address before you can receive notification emails." : "Za prejemanje obvestil po elektronski pošti je treba najprej nastaviti elektronski poštni naslov.",
-    "Select a device" : "Izbor naprave"
+    "Select a device" : "Izbor naprave",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Program omogoča ozadnji program in vmesnik API za okolje Nextcloud.\n\t\tVmesnik API uporabljajo drugi programi za prikaz obvestil uporabnikom v spletnem vmesniku in za usklajevanje različnih podatkov z odjemalci, kot so:\n\n📬 Zvezna souporaba datotek: prejetje oddaljene mape v souporabo\n\n📑 Opombe: uporabnik omeni drugega uporabnika pri urejanju datotek\n\n🚢 Obvestila o posodobitvah: razpoložljive posodobitve programov in okolja Nextcloud\n\n📣 Središče za objave: objave in obvestila, ki jih pošilja skrbnik sistema"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);");

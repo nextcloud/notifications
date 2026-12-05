@@ -13,7 +13,6 @@
     "Push notifications - Fair use policy" : "Push ειδοποιήσεις - Πολιτική δίκαιης χρήσης",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Η Nextcloud GmbH χορηγεί ένα δωρεάν gateway push ειδοποιήσεων για ιδιώτες χρήστες. Για να διασφαλιστεί καλή εξυπηρέτηση, το gateway περιορίζει τον αριθμό των push ειδοποιήσεων ανά διακομιστή και το όριο επιτεύχθηκε για αυτόν τον διακομιστή. Για επιχειρηματικούς χρήστες, είναι διαθέσιμο ένα πιο επεκτάσιμο gateway.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Αυτή η εφαρμογή παρέχει ένα backend και frontend για το API ειδοποιήσεων που είναι διαθέσιμο στο Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Αυτή η εφαρμογή παρέχει ένα backend και frontend για το API ειδοποιήσεων που είναι διαθέσιμο στο Nextcloud.\n\t\tΤο API χρησιμοποιείται από άλλες εφαρμογές για την ειδοποίηση των χρηστών στη διεπαφή ιστού και στους πελάτες συγχρονισμού για διάφορα θέματα. Κάποια παραδείγματα είναι:\n\n📬 Ομοσπονδιακή κοινή χρήση αρχείων: Λάβατε μια νέα απομακρυσμένη κοινή χρήση\n\n📑 Σχόλια: Ένας άλλος χρήστης σας ανέφερε σε ένα σχόλιο σε ένα αρχείο\n\n🚢 Ειδοποίηση ενημέρωσης: Διαθέσιμη ενημέρωση για μια εφαρμογή ή το ίδιο το Nextcloud\n\n📣 Κέντρο ανακοινώσεων: Δημοσιεύτηκε μια ανακοίνωση από έναν διαχειριστή",
     "Failed to perform action" : "Αποτυχία εκτέλεσης ενέργειας",
     "Dismiss" : "Απόρριψη",
     "Contact Nextcloud GmbH" : "Επικοινωνία με Nextcloud GmbH",
@@ -24,6 +23,7 @@
     "No notifications" : "Καμία ειδοποίηση",
     "Failed to dismiss all notifications" : "Αποτυχία απόρριψης όλων των ειδοποιήσεων",
     "Failed to dismiss notification" : "Αποτυχία απόρριψης της ειδοποίησης",
+    "Notification settings" : "Ρυθμίσεις ειδοποιήσεων",
     "Dismiss all notifications" : "Απόρριψη όλων των ειδοποιήσεων",
     "Never" : "Ποτέ",
     "1 hour" : "1 ώρα",
@@ -46,6 +46,7 @@
     "You need to set up your email address before you can receive notification emails." : "Πρέπει να ρυθμίσετε τη διεύθυνση email σας για να μπορείτε να λαμβάνετε μηνύματα ηλεκτρονικού ταχυδρομείου ειδοποίησης.",
     "Also repeat sound on a secondary speaker" : "Επανάληψη ήχου και σε δευτερεύον ηχείο",
     "Selection of the speaker device is currently not supported by Safari" : "Η επιλογή συσκευής ηχείου δεν υποστηρίζεται προς το παρόν από το Safari",
-    "Select a device" : "Επιλογή συσκευής"
+    "Select a device" : "Επιλογή συσκευής",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Αυτή η εφαρμογή παρέχει ένα backend και frontend για το API ειδοποιήσεων που είναι διαθέσιμο στο Nextcloud.\n\t\tΤο API χρησιμοποιείται από άλλες εφαρμογές για την ειδοποίηση των χρηστών στη διεπαφή ιστού και στους πελάτες συγχρονισμού για διάφορα θέματα. Κάποια παραδείγματα είναι:\n\n📬 Ομοσπονδιακή κοινή χρήση αρχείων: Λάβατε μια νέα απομακρυσμένη κοινή χρήση\n\n📑 Σχόλια: Ένας άλλος χρήστης σας ανέφερε σε ένα σχόλιο σε ένα αρχείο\n\n🚢 Ειδοποίηση ενημέρωσης: Διαθέσιμη ενημέρωση για μια εφαρμογή ή το ίδιο το Nextcloud\n\n📣 Κέντρο ανακοινώσεων: Δημοσιεύτηκε μια ανακοίνωση από έναν διαχειριστή"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

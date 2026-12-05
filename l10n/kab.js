@@ -8,6 +8,7 @@ OC.L10N.register(
     "Dismiss" : "Agi",
     "in {path}" : "deg {ubrid}",
     "No notifications" : "Ulac tisezmal",
+    "Notification settings" : "Iɣewwaren n usezmel",
     "Never" : "Weṛǧin",
     "1 hour" : "1 n usrag",
     "1 day" : "1 n wass",

@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Notificări push – politica de utilizare echitabilă",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH sponsorizează un gateway gratuit de notificări push pentru utilizatorii privați. Pentru un serviciu de calitate, gateway-ul limitează numărul de notificări push per server, iar limita a fost atinsă pentru acest server. Pentru utilizatorii enterprise este disponibil un gateway mai scalabil.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Această aplicație oferă un backend și un frontend pentru API-ul de notificări disponibil în Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Această aplicație oferă un backend și un frontend pentru API-ul de notificări disponibil în Nextcloud.\n\t\tAPI-ul este folosit de alte aplicații pentru a notifica utilizatorii, în interfața web și în clienții de sincronizare, despre diverse lucruri. Câteva exemple:\n\n📬 Partajare federată de fișiere: ai primit o partajare nouă la distanță\n\n📑 Comentarii: alt utilizator te-a menționat într-un comentariu la un fișier\n\n🚢 Notificări de actualizare: este disponibilă o actualizare pentru o aplicație sau pentru Nextcloud\n\n📣 Centrul de anunțuri: un administrator a publicat un anunț",
     "Failed to perform action" : "Acțiunea nu a putut fi executată",
     "Dismiss" : "Elimină",
     "Contact Nextcloud GmbH" : "Contactează Nextcloud GmbH",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Nicio notificare",
     "Failed to dismiss all notifications" : "Notificările nu au putut fi eliminate",
     "Failed to dismiss notification" : "Notificarea nu a putut fi eliminată",
+    "Notification settings" : "Setări pentru notificări",
     "Dismiss all notifications" : "Elimină toate notificările",
     "Never" : "Niciodată",
     "1 hour" : "1 oră",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Trebuie să-ți configurezi adresa de e-mail înainte de a putea primi e-mailuri de notificare.",
     "Also repeat sound on a secondary speaker" : "Redă sunetul și pe un difuzor secundar",
     "Selection of the speaker device is currently not supported by Safari" : "Safari nu acceptă momentan selectarea difuzorului",
-    "Select a device" : "Selectează un dispozitiv"
+    "Select a device" : "Selectează un dispozitiv",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Această aplicație oferă un backend și un frontend pentru API-ul de notificări disponibil în Nextcloud.\n\t\tAPI-ul este folosit de alte aplicații pentru a notifica utilizatorii, în interfața web și în clienții de sincronizare, despre diverse lucruri. Câteva exemple:\n\n📬 Partajare federată de fișiere: ai primit o partajare nouă la distanță\n\n📑 Comentarii: alt utilizator te-a menționat într-un comentariu la un fișier\n\n🚢 Notificări de actualizare: este disponibilă o actualizare pentru o aplicație sau pentru Nextcloud\n\n📣 Centrul de anunțuri: un administrator a publicat un anunț"
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

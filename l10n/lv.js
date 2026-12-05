@@ -12,6 +12,7 @@ OC.L10N.register(
     "No notifications" : "Nav paziņojumu",
     "Failed to dismiss all notifications" : "Neizdevās atmest visus paziņojumus",
     "Failed to dismiss notification" : "Neizdevās atmest paziņojumu",
+    "Notification settings" : "Paziņojumu iestatījumi",
     "Dismiss all notifications" : "Atmest visus paziņojumus",
     "Never" : "Nekad",
     "1 hour" : "1 stunda",

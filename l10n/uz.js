@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Push-bildirishnomalar - adolatli foydalanish siyosati",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH xususiy foydalanuvchilar uchun bepul push-bildirishnomalar shlyuziga homiylik qiladi. Yaxshi xizmat ko'rsatishni ta'minlash uchun shlyuz har bir server uchun push-bildirishnomalar sonini cheklaydi va bu server uchun cheklovga erishildi. Korporativ foydalanuvchilar uchun yanada kengaytiriladigan shlyuz mavjud.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Bu ilova Nextcloud’da mavjud bildirishnoma API’si uchun backend va frontendni taqdim etadi.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Bu ilova Nextcloud’da mavjud bildirishnoma API’si uchun backend va frontendni taqdim etadi.\n\t\tAPI boshqa ilovalar tomonidan foydalanuvchilarni veb-UI-da xabardor qilish va mijozlarni turli narsalar haqida sinxronlashtirish uchun ishlatiladi. Ayrim misollar:\n\n📬 Federativ fayl almashish: Siz yangi masofaviy almashishni oldingiz\n\n📑 Sharhlar: Boshqa foydalanuvchi faylga izohda sizni eslatib o‘tdi\n\n🚢 Yangilanish haqida bildirishnoma: ilova yoki keyingi bulutning oʻzi uchun yangilanish mavjud\n\n📣 E'lon markazi: Admin tomonidan e'lon e'lon qilingan",
     "Failed to perform action" : "Amal bajarilmadi",
     "Dismiss" : "Rad etish",
     "Contact Nextcloud GmbH" : "Nextcloud GmbH bilan bog'laning",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Hech qanday bildirishnoma yo'q",
     "Failed to dismiss all notifications" : "Barcha bildirishnomalarni o‘chirib bo‘lmadi",
     "Failed to dismiss notification" : "Bildirishnomani o‘chirib bo‘lmadi",
+    "Notification settings" : "Bildirishnoma sozlamalari",
     "Dismiss all notifications" : "Barcha bildirishnomalarni o'chirib qo'ying",
     "Never" : "Hech qachon",
     "1 hour" : "1 soat",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "E-pochta xabarnomalarini olishdan oldin elektron pochta manzilingizni sozlashingiz kerak.",
     "Also repeat sound on a secondary speaker" : "Shuningdek, ovozni ikkinchi darajali karnayda takrorlang",
     "Selection of the speaker device is currently not supported by Safari" : "Dinamik qurilmani tanlash hozirda Safari tomonidan qo'llab-quvvatlanmaydi",
-    "Select a device" : "Qurilmani tanlang"
+    "Select a device" : "Qurilmani tanlang",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Bu ilova Nextcloud’da mavjud bildirishnoma API’si uchun backend va frontendni taqdim etadi.\n\t\tAPI boshqa ilovalar tomonidan foydalanuvchilarni veb-UI-da xabardor qilish va mijozlarni turli narsalar haqida sinxronlashtirish uchun ishlatiladi. Ayrim misollar:\n\n📬 Federativ fayl almashish: Siz yangi masofaviy almashishni oldingiz\n\n📑 Sharhlar: Boshqa foydalanuvchi faylga izohda sizni eslatib o‘tdi\n\n🚢 Yangilanish haqida bildirishnoma: ilova yoki keyingi bulutning oʻzi uchun yangilanish mavjud\n\n📣 E'lon markazi: Admin tomonidan e'lon e'lon qilingan"
 },
 "nplurals=1; plural=0;");

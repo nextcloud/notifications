@@ -7,6 +7,7 @@ OC.L10N.register(
     "Dismiss" : "Descartar",
     "in {path}" : "en {path}",
     "No notifications" : "No hay notificaciones",
+    "Notification settings" : "Configuración de las notificaciones",
     "Never" : "Nunca",
     "1 hour" : "1 hora",
     "3 hours" : "3 horas",
