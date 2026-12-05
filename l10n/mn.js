@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Push мэдэгдлүүд - Шударга хэрэглээний бодлого",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH нь хувийн хэрэглэгчдэд зориулан үнэгүй push мэдэгдлийн гарцыг ивээн тэтгэдэг. Сайн үйлчилгээ хангахын тулд гарц нь серверт ногдох push мэдэгдлийн тоог хязгаарладаг бөгөөд энэ серверт хязгаарт хүрсэн байна. Корпорацийн хэрэглэгчдэд илүү өргөтгөх боломжтой гарц байдаг.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Энэ апп нь Nextcloud-д байдаг мэдэгдлийн API-д зориулан backend болон frontend-ийг хангадаг.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Энэ апп нь Nextcloud дээрх мэдэгдлийн API-д зориулсан backend болон frontend-ийг хангадаг.\n\t\tЭнэхүү API-г бусад аппууд вэб UI дахь хэрэглэгчид болон синк клиентүүдэд янз бүрийн зүйлийн талаар мэдэгдэхэд ашигладаг. Зарим жишээ нь:\n\n📬 Холбоост файл түгээлт: Та шинэ алсын түгээлт хүлээн авлаа\n\n📑 Сэтгэгдлүүд: Өөр хэрэглэгч файл дээрх сэтгэгдэлд таныг дурдсан\n\n🚢 Шинэчлэлтийн мэдэгдэл: Апп эсвэл nextcloud-ийн шинэчлэлт боломжтой\n\n📣 Зарлалын төв: Админ зарлал байршуулсан",
     "Failed to perform action" : "Үйлдэл гүйцэтгэхэд алдаа гарлаа",
     "Dismiss" : "Арилгах",
     "Contact Nextcloud GmbH" : "Nextcloud GmbH-тай холбогдох",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Мэдэгдэл байхгүй",
     "Failed to dismiss all notifications" : "Бүх мэдэгдлийг хаахад алдаа гарлаа",
     "Failed to dismiss notification" : "Мэдэгдэл хаахад алдаа гарлаа",
+    "Notification settings" : "Мэдэгдлийн тохиргоо",
     "Dismiss all notifications" : "Бүх мэдэгдлийг хаах",
     "Never" : "хэзээч",
     "1 hour" : "1 цаг",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Та цахим шуудангаар мэдэгдэл хүлээн авахын тулд цахим шуудангаа тохируулна уу?",
     "Also repeat sound on a secondary speaker" : "Хоёрдогч чанга яригч дээр мөн дуу давтах",
     "Selection of the speaker device is currently not supported by Safari" : "Чанга яригч төхөөрөмж сонгохыг Safari одоогоор дэмждэггүй",
-    "Select a device" : "Төхөөрөмж сонгох"
+    "Select a device" : "Төхөөрөмж сонгох",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Энэ апп нь Nextcloud дээрх мэдэгдлийн API-д зориулсан backend болон frontend-ийг хангадаг.\n\t\tЭнэхүү API-г бусад аппууд вэб UI дахь хэрэглэгчид болон синк клиентүүдэд янз бүрийн зүйлийн талаар мэдэгдэхэд ашигладаг. Зарим жишээ нь:\n\n📬 Холбоост файл түгээлт: Та шинэ алсын түгээлт хүлээн авлаа\n\n📑 Сэтгэгдлүүд: Өөр хэрэглэгч файл дээрх сэтгэгдэлд таныг дурдсан\n\n🚢 Шинэчлэлтийн мэдэгдэл: Апп эсвэл nextcloud-ийн шинэчлэлт боломжтой\n\n📣 Зарлалын төв: Админ зарлал байршуулсан"
 },
 "nplurals=2; plural=(n != 1);");

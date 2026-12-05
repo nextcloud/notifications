@@ -7,6 +7,7 @@ OC.L10N.register(
     "Dismiss" : "Odbaci",
     "in {path}" : "у {path}",
     "No notifications" : "Nema obaveštenja",
+    "Notification settings" : "Postavke obaveštenja",
     "Never" : "Nikad",
     "1 hour" : "1 sat",
     "3 hours" : "3 sata",

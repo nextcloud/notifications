@@ -11,6 +11,7 @@ OC.L10N.register(
     "Dismiss" : "Ignorar",
     "in {path}" : "dins {path}",
     "No notifications" : "Cap de notificacion",
+    "Notification settings" : "Paramètres de notificacions",
     "Dismiss all notifications" : "Tancar totas las notificacions",
     "Never" : "Jamai",
     "1 hour" : " 1 ora",

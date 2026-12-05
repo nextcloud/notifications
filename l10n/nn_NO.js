@@ -6,6 +6,7 @@ OC.L10N.register(
     "Notifications" : "Meldingar",
     "Dismiss" : "Forkast",
     "in {path}" : "i {spor}",
+    "Notification settings" : "Varsel innstillingar",
     "Never" : "Aldri",
     "Your settings have been updated." : "Innstillingane dine har blitt oppdaterte.",
     "None" : "Ingen",

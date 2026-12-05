@@ -9,7 +9,6 @@
     "Admin notifications" : "Notificaciones adminsitrativas",
     "Notifications" : "Notificaciones",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Esta aplicación proporciona un backend y frontend para la API de notificaciones disponible en Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Esta aplicación proporciona un backend y frontend para la API de notificaciones disponible en Nextcloud.\n          La API es utilizada por otras aplicaciones para notificar a los usuarios en la interfaz web y en los clientes de sincronización sobre diversas cosas. Algunos ejemplos son:\n      \n      📬 Compartir de archivos federado: Has recibido un nuevo compartido remoto\n      \n      📑 Comentarios: Otro usuario te mencionó en un comentario en un archivo\n      \n      🚢 Notificación de actualización: Hay una actualización disponible para una aplicación o para Nextcloud en sí\n      \n      📣 Centro de anuncios: Un administrador publicó un anuncio",
     "Failed to perform action" : "Se presentó una falla al ejeuctar la acción",
     "Dismiss" : "Descartar",
     "Contact Nextcloud GmbH" : "Contacta con Nextcloud GmbH",
@@ -20,6 +19,7 @@
     "No notifications" : "No hay notificaciones",
     "Failed to dismiss all notifications" : "Se presentó una falla al descartar todas las notificaciones",
     "Failed to dismiss notification" : "Se presentó una falla al descartar la notificación",
+    "Notification settings" : "Configuración de notificaciones",
     "Dismiss all notifications" : "Descartar todas las notificaciones",
     "Never" : "Nunca",
     "1 hour" : "1 hora",
@@ -33,6 +33,7 @@
     "Play sound when a new notification arrives" : "Reproducir sonido cuando llega una nueva notificación",
     "Play sound when a call started (requires Nextcloud Talk)" : "Reproducir sonido cuando se inicia una llamada (requiere Nextcloud Talk)",
     "None" : "Ninguno",
-    "You need to set up your email address before you can receive notification emails." : "Necesitas configurar tu dirección de correo electrónico antes de que puedas recibir correos de notificación"
+    "You need to set up your email address before you can receive notification emails." : "Necesitas configurar tu dirección de correo electrónico antes de que puedas recibir correos de notificación",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Esta aplicación proporciona un backend y frontend para la API de notificaciones disponible en Nextcloud.\n          La API es utilizada por otras aplicaciones para notificar a los usuarios en la interfaz web y en los clientes de sincronización sobre diversas cosas. Algunos ejemplos son:\n      \n      📬 Compartir de archivos federado: Has recibido un nuevo compartido remoto\n      \n      📑 Comentarios: Otro usuario te mencionó en un comentario en un archivo\n      \n      🚢 Notificación de actualización: Hay una actualización disponible para una aplicación o para Nextcloud en sí\n      \n      📣 Centro de anuncios: Un administrador publicó un anuncio"
 },"pluralForm" :"nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"
 }
