@@ -60,6 +60,18 @@ svg {
 }
 
 .notification {
+	// Allow notification content to be selected and copied in the header menu.
+	.notification-subject,
+	.notification-message {
+		-webkit-user-select: text;
+		user-select: text;
+
+		* {
+			-webkit-user-select: text;
+			user-select: text;
+		}
+	}
+
 	padding-bottom: 12px;
 
 	&:not(:last-child) {
