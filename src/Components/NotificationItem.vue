@@ -233,7 +233,8 @@ export default {
 
 		onClickMessage(e) {
 			// Keep text selection from toggling the collapsed message.
-			if (window.getSelection()?.toString()) {
+			const selection = window.getSelection()
+			if (selection && !selection.isCollapsed && e.currentTarget.contains(selection.anchorNode)) {
 				return
 			}
 
