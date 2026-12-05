@@ -15,7 +15,6 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "Pranešimai – Sąžiningo naudojimo politika",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "„Nextcloud GmbH“ privatiems vartotojams teikia nemokamą pranešimų siuntimo sąsają. Siekiant užtikrinti paslaugos kokybę, ši sąsaja riboja pranešimų skaičių vienam serveriui, o šis serveris pasiekė nustatytą ribą. Verslo klientams siūlomas didesnio pralaidumo sprendimas.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Ši programėlė pateikia posistemę ir vartotojo sąsają, skirtą „Nextcloud“ prieinamam pranešimų API.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Ši programėlė pateikia posistemę ir vartotojo sąsają, skirtą „Nextcloud“ prieinamam pranešimų API.\n\t\tKitos programėlės naudoja API, kad per saityno naudotojo sąsają ir sinchronizavimo kliento programas siųstų pranešimus naudotojams apie įvairius dalykus. Štai keli pavyzdžiai:\n\n📬 Federacinis failų bendrinimas: Jūs gavote naują nuotolinį bendrinimą\n\n📑 Komentarai: Kitas vartotojas paminėjo jus komentare ties failu\n\n🚢 Atnaujinimo pranešimas: Yra prieinamas atnaujinimas programėlei ar pačiai „Nextcloud“\n\n📣 Skelbimų centras: Administratorius paskelbė skelbimą",
     "Failed to perform action" : "Nepavyko įvykdyti veiksmą",
     "Dismiss" : "Atmesti",
     "Contact Nextcloud GmbH" : "Susisiekite su Nextcloud GmbH",
@@ -26,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "Pranešimų nėra",
     "Failed to dismiss all notifications" : "Nepavyko atmesti visų pranešimų",
     "Failed to dismiss notification" : "Nepavyko atmesti pranešimą",
+    "Notification settings" : "Pranešimų nustatymai",
     "Dismiss all notifications" : "Atmesti visus pranešimus",
     "Never" : "Niekada",
     "1 hour" : "1 valandos",
@@ -48,6 +48,7 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Prieš galėdami gauti pranešimus el. laiškais, turite nusistatyti el. pašto adresą.",
     "Also repeat sound on a secondary speaker" : "Taip pat kartoti garsą antriniame garsiakalbyje",
     "Selection of the speaker device is currently not supported by Safari" : "Šiuo metu „Safari“ nepalaiko garsiakalbių pasirinkimo funkcijos",
-    "Select a device" : "Pasirinkti įrenginį"
+    "Select a device" : "Pasirinkti įrenginį",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Ši programėlė pateikia posistemę ir vartotojo sąsają, skirtą „Nextcloud“ prieinamam pranešimų API.\n\t\tKitos programėlės naudoja API, kad per saityno naudotojo sąsają ir sinchronizavimo kliento programas siųstų pranešimus naudotojams apie įvairius dalykus. Štai keli pavyzdžiai:\n\n📬 Federacinis failų bendrinimas: Jūs gavote naują nuotolinį bendrinimą\n\n📑 Komentarai: Kitas vartotojas paminėjo jus komentare ties failu\n\n🚢 Atnaujinimo pranešimas: Yra prieinamas atnaujinimas programėlei ar pačiai „Nextcloud“\n\n📣 Skelbimų centras: Administratorius paskelbė skelbimą"
 },
 "nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);");

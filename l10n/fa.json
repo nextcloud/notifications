@@ -13,7 +13,6 @@
     "Push notifications - Fair use policy" : "اعلان‌های فشاری - خط‌مشی استفاده منصفانه",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "شرکت Nextcloud GmbH یک دروازه اعلان فشاری رایگان برای کاربران خصوصی ارائه می‌دهد. برای اطمینان از خدمات خوب، این دروازه تعداد اعلان‌های فشاری به ازای هر سرور را محدود می‌کند و این محدودیت برای این سرور به پایان رسیده است. برای کاربران سازمانی، یک دروازه مقیاس‌پذیرتر در دسترس است.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "این برنامه یک بک‌اند و فرانت‌اند برای API اعلان موجود در نکست‌کلود فراهم می‌کند.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "این برنامه دارای یک پس زمینه و مقدمه برای API اعلان موجود در نکست کلود است.\n\t\tAPI توسط برنامه های دیگر برای اطلاع رسانی به کاربران در UI وب و همگام سازی مشتری در مورد چیزهای مختلف استفاده می شود. برخی از نمونه ها عبارتند از:\n\n📬 اشتراک فدرال فدرال: شما یک اشتراک از راه دور جدید دریافت کردید\n\n📑 توضیح: کاربر دیگری در اظهارنظر درباره پرونده از شما یاد کرده است\n\n🚢 به روز رسانی اطلاع رسانی: به روز رسانی در دسترس برای یک برنامه یا نکست کلود خود\n\n📣 مرکز اعلامیه: اعلامیه توسط یک مدیر ارسال شده است",
     "Failed to perform action" : "انجام عملیات ناموفق بود",
     "Dismiss" : "رد کردن",
     "Contact Nextcloud GmbH" : "تماس با Nextcloud GmbH",
@@ -24,6 +23,7 @@
     "No notifications" : "بدون اعلان",
     "Failed to dismiss all notifications" : "رد کردن همه اعلان‌ها ناموفق بود",
     "Failed to dismiss notification" : "رد کردن اعلان ناموفق بود",
+    "Notification settings" : "تنظیمات اعلان",
     "Dismiss all notifications" : "رد کردن همه اعلان‌ها",
     "Never" : "هرگز",
     "1 hour" : "1 ساعت",
@@ -46,6 +46,7 @@
     "You need to set up your email address before you can receive notification emails." : "قبل از دریافت ایمیل‌های اعلان، باید آدرس ایمیل خود را تنظیم کنید.",
     "Also repeat sound on a secondary speaker" : "همچنین تکرار صدا در یک بلندگوی ثانویه",
     "Selection of the speaker device is currently not supported by Safari" : "انتخاب دستگاه بلندگو در حال حاضر توسط Safari پشتیبانی نمی‌شود",
-    "Select a device" : "انتخاب یک دستگاه"
+    "Select a device" : "انتخاب یک دستگاه",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "این برنامه دارای یک پس زمینه و مقدمه برای API اعلان موجود در نکست کلود است.\n\t\tAPI توسط برنامه های دیگر برای اطلاع رسانی به کاربران در UI وب و همگام سازی مشتری در مورد چیزهای مختلف استفاده می شود. برخی از نمونه ها عبارتند از:\n\n📬 اشتراک فدرال فدرال: شما یک اشتراک از راه دور جدید دریافت کردید\n\n📑 توضیح: کاربر دیگری در اظهارنظر درباره پرونده از شما یاد کرده است\n\n🚢 به روز رسانی اطلاع رسانی: به روز رسانی در دسترس برای یک برنامه یا نکست کلود خود\n\n📣 مرکز اعلامیه: اعلامیه توسط یک مدیر ارسال شده است"
 },"pluralForm" :"nplurals=2; plural=(n > 1);"
 }

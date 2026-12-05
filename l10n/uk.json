@@ -13,7 +13,6 @@
     "Push notifications - Fair use policy" : "Сповіщення за допомогою push - справедлива політика використання",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH спонсорує безкоштовний шлюз push-повідомлень для приватних користувачів. Щоб забезпечити якісне обслуговування, шлюз обмежує кількість push-повідомлень на сервер, і для поточного сервера ліміт вже вичерпано. Для корпоративних користувачів доступний більш масштабований шлюз.",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "Цей застосунок забезпечує бекендовий та фронтендовий інтерфейс для API сповіщень у Nextcloud.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Цей застосунок надає бекенд та фронтенд для API сповіщень, що доступні у Nextcloud.\n\t\tAPI використовується різним застосунками для сповіщення користувачів веб-інтерфейсу, а також для синхронізації клієнтських застосунків щодо різних подій. Деякі приклади:\n\n📬 Поширення файлів між спільними хмарами: можливість отримати доступ до віддаленого спільного каталогу\n\n📑 Коментарі: інші користувачі згадують вас у коментарі до файлу\n\n🚢 Сповіщення про оновлення: доступні оновлення для певного застосунку або Nextcloud\n\n📣 Центр сповіщень: сповіщення, які було опубліковано адміністратором",
     "Failed to perform action" : "Не вдалося виконати дію",
     "Dismiss" : "Припинити",
     "Contact Nextcloud GmbH" : "Зверніться до Nextcloud GmbH",
@@ -24,6 +23,7 @@
     "No notifications" : "Немає сповіщень",
     "Failed to dismiss all notifications" : "Не вдалося відхилити всі сповіщення",
     "Failed to dismiss notification" : "Не вдалося відпустити сповіщення",
+    "Notification settings" : "Налаштування сповіщень",
     "Dismiss all notifications" : "Відхилити всі сповіщення",
     "Never" : "Ніколи",
     "1 hour" : "1 година",
@@ -46,6 +46,7 @@
     "You need to set up your email address before you can receive notification emails." : "Для отримання повідомлень зазначте електронну адресу в особистих налаштуваннях.",
     "Also repeat sound on a secondary speaker" : "Також повторювати звук на другорядному динаміку",
     "Selection of the speaker device is currently not supported by Safari" : "Вибір динаміку зараз не підтримується у Safari",
-    "Select a device" : "Вибрати пристрій"
+    "Select a device" : "Вибрати пристрій",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Цей застосунок надає бекенд та фронтенд для API сповіщень, що доступні у Nextcloud.\n\t\tAPI використовується різним застосунками для сповіщення користувачів веб-інтерфейсу, а також для синхронізації клієнтських застосунків щодо різних подій. Деякі приклади:\n\n📬 Поширення файлів між спільними хмарами: можливість отримати доступ до віддаленого спільного каталогу\n\n📑 Коментарі: інші користувачі згадують вас у коментарі до файлу\n\n🚢 Сповіщення про оновлення: доступні оновлення для певного застосунку або Nextcloud\n\n📣 Центр сповіщень: сповіщення, які було опубліковано адміністратором"
 },"pluralForm" :"nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);"
 }
