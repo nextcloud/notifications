@@ -25,6 +25,7 @@ OC.L10N.register(
     "No notifications" : "لا توجد إشعارات",
     "Failed to dismiss all notifications" : "فشل في تجاهل كل الإشعارات",
     "Failed to dismiss notification" : "فشل في تجاهل إشعار",
+    "Notification settings" : "إعدادات الإشعارات",
     "Dismiss all notifications" : "تجاهل كل الإشعارات",
     "Never" : "أبدا",
     "1 hour" : "ساعة واحدة",
