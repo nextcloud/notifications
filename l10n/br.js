@@ -13,6 +13,7 @@ OC.L10N.register(
     "No notifications" : "Kemennadenn ebet",
     "Failed to dismiss all notifications" : "N'eus ket bet gallet disteurel an holl gemennadennoù",
     "Failed to dismiss notification" : "N'eus ket bet gallet disteurel ar gemennadenn",
+    "Notification settings" : "Arventennoù kemennadennoù",
     "Dismiss all notifications" : "Disteurel an holl gemennadennoù",
     "Never" : "James",
     "Your settings have been updated." : "Nevesaet eo bet hoc'h arventennoù",
