@@ -21,6 +21,7 @@ OC.L10N.register(
     "No notifications" : "Няма известия",
     "Failed to dismiss all notifications" : "Неуспешно отхвърляне на всичко известия",
     "Failed to dismiss notification" : "Неуспешен опит за отхвърляне на известие",
+    "Notification settings" : "Настройки на известие",
     "Dismiss all notifications" : "Откажи всички съобщения",
     "Never" : "Никога",
     "1 hour" : "1 час",
