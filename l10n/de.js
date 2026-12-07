@@ -5,7 +5,7 @@ OC.L10N.register(
     "User not found" : "Benutzer nicht gefunden",
     "An unexpected error occurred, ask your administration to check the logs." : "Es ist ein unerwarteter Fehler aufgetreten. Bitte deine Administration, die Protokolle zu überprüfen.",
     "Hello %s" : "Hallo %s",
-    "Hello %s," : "Hallo, %s,",
+    "Hello %s," : "Hallo %s,",
     "_New notification for %s_::_%n new notifications for %s_" : ["Neue Benachrichtigung für %s","%n neue Benachrichtigungen für %s"],
     "_You have a new notification for %s_::_You have %n new notifications for %s_" : ["Du hast eine neue Benachrichtigung für %s","Du hast %n neue Benachrichtigungen für %s"],
     "You can change the frequency of these emails or disable them in the <a href=\"%s\">settings</a>." : "In den <a href=\"%s\">Einstellungen</a> können diese E-Mails deaktiviert oder ihre Häufigkeit geändert werden.",
