@@ -15,6 +15,7 @@ OC.L10N.register(
     "Push notifications - Fair use policy" : "推播通知 - 公平使用政策",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbH 為私人使用者提供免費的推播通知閘道。為了確保良好的服務，閘道限制了每台伺服器的推播通知數量，且此伺服器已達限制。對於企業使用者來說，可以使用更具可擴充性的閘道。",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "此應用程式為 Nextcloud 中提供的通知 API 提供了前後端。",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or Nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "此應用程式為 Nextcloud 中提供的通知 API 提供了前後端。\n\t\t其他應用程式使用這個 API 來通知在 Web UI 中的使用者，並同步客戶端。這裡有一些例子：\n\n📬 聯盟檔案分享：您收到了新的遠端分享\n\n📑 留言：其他使用者在檔案中的留言提及您\n\n🚢 更新通知：應用程式或 Nextcloud 自身有可用的更新\n\n📣 公告中新：管理員發佈了公告",
     "Failed to perform action" : "採取動作失敗",
     "Dismiss" : "關閉",
     "Contact Nextcloud GmbH" : "聯絡 Nextcloud GmbH",
