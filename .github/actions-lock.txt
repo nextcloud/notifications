@@ -3,7 +3,7 @@
 fa21381862065dcbff382d319d601f37 block-merge-eol.yml
 df9c3ffbea41138d5e80b1a68b14087d block-merge-freeze.yml
 f6872b1c1bc4b11e1c8e3387032e9ea9 block-unconventional-commits.yml
-dc9e7108a089533c9190ffdd31ff1aac command-compile.yml
+3e4673a1acddf25fd835f0bbfee590a1 command-compile.yml
 c5b0452466461ecca25a9c7f00071192 command-openapi.yml
 9dad14cb3593202357410f219a1e1e1d dependabot-approve-merge.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
