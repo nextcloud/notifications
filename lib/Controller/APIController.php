@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Notifications\Controller;
 
 use OCA\Notifications\App;
+use OCA\Notifications\AuditLog\Operation;
 use OCA\Notifications\ResponseDefinitions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
@@ -18,6 +19,7 @@ use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -49,6 +51,7 @@ class APIController extends OCSController {
 		protected IL10N $l,
 		protected LoggerInterface $logger,
 		protected IGroupManager $groupManager,
+		protected IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -169,7 +172,15 @@ class APIController extends OCSController {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new DataResponse(['id' => (int)$this->notificationApp->getLastInsertedId()]);
+		$notificationId = (int)$this->notificationApp->getLastInsertedId();
+		$this->eventDispatcher->dispatchTyped(Operation::AdminNotificationSent->event(
+			'Admin notification %s was sent to user %s',
+			[
+				'notificationId' => $notificationId,
+				'userId' => $user->getUID(),
+			],
+		));
+		return new DataResponse(['id' => $notificationId]);
 	}
 
 	/**

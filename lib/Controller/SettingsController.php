@@ -11,6 +11,7 @@ namespace OCA\Notifications\Controller;
 
 use NCU\AppFramework\Http\Attribute\TokenScope;
 use OCA\Notifications\AppInfo\Application;
+use OCA\Notifications\AuditLog\Operation;
 use OCA\Notifications\Model\Settings;
 use OCA\Notifications\Model\SettingsMapper;
 use OCA\Notifications\TokenScopes;
@@ -22,6 +23,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Config\IUserConfig;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 
 class SettingsController extends OCSController {
@@ -32,6 +34,7 @@ class SettingsController extends OCSController {
 		protected IUserConfig $userConfig,
 		protected SettingsMapper $settingsMapper,
 		protected string $userId,
+		protected IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -81,6 +84,16 @@ class SettingsController extends OCSController {
 		$this->appConfig->setAppValueBool('sound_talk', $soundTalk === 'yes');
 		$this->appConfig->setAppValueBool('webpush_enabled', $webpushEnabled === 'yes');
 		$this->appConfig->setAppValueBool('webpush_browsers_enabled', $webpushBrowsersEnabled === 'yes');
+		$this->eventDispatcher->dispatchTyped(Operation::AdminSettingsUpdated->event(
+			'Default notification settings were updated: email batch %s, notification sound %s, Talk sound %s, web push %s, browser web push %s',
+			[
+				'batchSetting' => $batchSetting,
+				'soundNotification' => $soundNotification === 'yes' ? 'yes' : 'no',
+				'soundTalk' => $soundTalk === 'yes' ? 'yes' : 'no',
+				'webpushEnabled' => $webpushEnabled === 'yes' ? 'yes' : 'no',
+				'webpushBrowsersEnabled' => $webpushBrowsersEnabled === 'yes' ? 'yes' : 'no',
+			],
+		));
 
 		return new DataResponse();
 	}
