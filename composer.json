@@ -46,6 +46,9 @@
 		"guzzlehttp/psr7": "^3.6",
 		"minishlink/web-push": "^11.0"
 	},
+	"conflict": {
+		"web-token/jwt-library": ">=4.3"
+	},
 	"extra": {
 		"mozart": {
 			"dep_namespace": "OCA\\Notifications\\Vendor\\",
