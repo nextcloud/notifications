@@ -45,6 +45,9 @@
 		"bamarni/composer-bin-plugin": "^1.9.1",
 		"minishlink/web-push": "^10.0"
 	},
+	"conflict": {
+		"web-token/jwt-library": ">=4.3"
+	},
 	"extra": {
 		"mozart": {
 			"dep_namespace": "OCA\\Notifications\\Vendor\\",
