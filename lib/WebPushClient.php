@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Notifications;
 
+use GuzzleHttp\Handler\CurlMultiHandler;
 use OCA\Notifications\Vendor\Base64Url\Base64Url;
 use OCA\Notifications\Vendor\GuzzleHttp\Psr7\HttpFactory;
 use OCA\Notifications\Vendor\Minishlink\WebPush\Subscription;
@@ -20,6 +21,11 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\Http\Client\IClientService;
 
 class WebPushClient {
+	/** Most connections curl opens to one push service host while flushing a batch */
+	private const MAX_HOST_CONNECTIONS = 16;
+	/** Most connections curl opens in total while flushing a batch */
+	private const MAX_TOTAL_CONNECTIONS = 64;
+
 	private WebPush $client;
 	/** @psalm-var array{publicKey: string, privateKey: string, subject: string} */
 	private array $vapid;
@@ -59,7 +65,20 @@ class WebPushClient {
 		if (isset($this->client)) {
 			return $this->client;
 		}
-		$adapter = new ClientAdapter($this->clientService->newClient());
+		// The default handler (CurlHandler) completes each request before the next one starts,
+		// so the asynchronous sends of flushPooled() would reach the devices one after another.
+		// With the multi handler a batch goes out to all devices at the same time.
+		// A batch can hold up to 1000 messages (the WebPush default), mostly to the same push
+		// service host, so cap the connections curl opens: transfers above the cap wait in curl's
+		// queue for a free connection instead of each opening its own, which could otherwise run
+		// into the open file limit or get the server throttled by the push service.
+		$handler = new CurlMultiHandler([
+			'options' => [
+				\CURLMOPT_MAX_HOST_CONNECTIONS => self::MAX_HOST_CONNECTIONS,
+				\CURLMOPT_MAX_TOTAL_CONNECTIONS => self::MAX_TOTAL_CONNECTIONS,
+			],
+		]);
+		$adapter = new ClientAdapter($this->clientService->newClient($handler));
 		$factory = new HttpFactory();
 		$this->client = new WebPush(
 			auth: ['VAPID' => $this->vapid],
