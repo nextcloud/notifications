@@ -49,7 +49,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Чтобы получать уведомления по эл. почте, сначала укажите свой адрес эл. почты.",
     "Also repeat sound on a secondary speaker" : "Также повторять звук на дополнительном динамике",
     "Selection of the speaker device is currently not supported by Safari" : "Safari пока не поддерживает выбор динамика.",
-    "Select a device" : "Выберите устройство",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Это приложение — серверная и клиентская части API уведомлений Nextcloud.\n\t\tЧерез этот API другие приложения уведомляют пользователей в веб-интерфейсе и клиентах синхронизации о разных событиях. Например:\n\n📬 Межсерверный общий доступ: вы получили новый общий ресурс с другого сервера\n\n📑 Комментарии: другой пользователь упомянул вас в комментарии к файлу\n\n🚢 Уведомление об обновлении: доступно обновление приложения или самого Nextcloud\n\n📣 Центр объявлений: администратор опубликовал объявление"
+    "Select a device" : "Выберите устройство"
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");

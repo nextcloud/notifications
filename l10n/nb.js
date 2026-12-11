@@ -40,7 +40,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Du må sette opp e-postadressen din før du kan motta varslinger på e-post.",
     "Also repeat sound on a secondary speaker" : "Gjenta også lyden på en sekundær høyttaler",
     "Selection of the speaker device is currently not supported by Safari" : "Valg av høyttalerenhet støttes for øyeblikket ikke av Safari",
-    "Select a device" : "Velg en enhet",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Denne appen gir en backend og frontend for varslings-API-et som er tilgjengelig i Nextcloud.\n\t\tAPI-et brukes av andre apper for å varsle brukere i webgrensesnittet og synk-klienter om forskjellige ting. Noen eksempler er:\n\n📬 Federert fildeling: Du mottok en ny ekstern deling\n\n📑 Kommentarer: En annen bruker nevnte deg i en kommentar til en fil\n\n🚢 Oppdateringsvarsel: Tilgjengelig oppdatering for en app eller selve nextcloud\n\n📣 Kunngjøringssenter: En kunngjøring ble lagt ut av en admin"
+    "Select a device" : "Velg en enhet"
 },
 "nplurals=2; plural=(n != 1);");

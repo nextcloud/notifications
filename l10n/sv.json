@@ -47,7 +47,6 @@
     "You need to set up your email address before you can receive notification emails." : "Du måste ställa in din e-postadress innan du kan ta emot aviseringar via e-post.",
     "Also repeat sound on a secondary speaker" : "Upprepa även ljudet på en sekundär högtalare",
     "Selection of the speaker device is currently not supported by Safari" : "Val av högtalarenhet stöds för närvarande inte av Safari",
-    "Select a device" : "Välj en enhet",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Den här appen tillhandahåller en serverdel och ett gränssnitt för Nextclouds aviserings-API.\n\t\tAPI:et används av andra appar för att meddela användare i webbgränssnittet och synkroniseringsklienter om olika händelser. Några exempel är:\n\n📬 Federerad fildelning: Du har fått en ny fjärrdelning\n\n📑 Kommentarer: En annan användare nämnde dig i en kommentar till en fil\n\n🚢 Uppdateringsavisering: En uppdatering för en app eller Nextcloud finns tillgänglig\n\n📣 Meddelandecentral: En administratör har publicerat ett meddelande"
+    "Select a device" : "Välj en enhet"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

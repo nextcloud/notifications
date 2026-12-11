@@ -46,7 +46,6 @@
     "You need to set up your email address before you can receive notification emails." : "قبل از دریافت ایمیل‌های اعلان، باید آدرس ایمیل خود را تنظیم کنید.",
     "Also repeat sound on a secondary speaker" : "همچنین تکرار صدا در یک بلندگوی ثانویه",
     "Selection of the speaker device is currently not supported by Safari" : "انتخاب دستگاه بلندگو در حال حاضر توسط Safari پشتیبانی نمی‌شود",
-    "Select a device" : "انتخاب یک دستگاه",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "این برنامه دارای یک پس زمینه و مقدمه برای API اعلان موجود در نکست کلود است.\n\t\tAPI توسط برنامه های دیگر برای اطلاع رسانی به کاربران در UI وب و همگام سازی مشتری در مورد چیزهای مختلف استفاده می شود. برخی از نمونه ها عبارتند از:\n\n📬 اشتراک فدرال فدرال: شما یک اشتراک از راه دور جدید دریافت کردید\n\n📑 توضیح: کاربر دیگری در اظهارنظر درباره پرونده از شما یاد کرده است\n\n🚢 به روز رسانی اطلاع رسانی: به روز رسانی در دسترس برای یک برنامه یا نکست کلود خود\n\n📣 مرکز اعلامیه: اعلامیه توسط یک مدیر ارسال شده است"
+    "Select a device" : "انتخاب یک دستگاه"
 },"pluralForm" :"nplurals=2; plural=(n > 1);"
 }

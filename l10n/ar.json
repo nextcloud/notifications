@@ -36,11 +36,12 @@
     "Send email reminders about unhandled notifications after:" : "أرسل إيميل تذكيري حول الإشعارات التي لم يتم تناولها بعدَ: ",
     "Play sound when a new notification arrives" : "أصدر تنبيه صوتي كلما وصل إشعار جديد",
     "Play sound when a call started (requires Nextcloud Talk)" : "أصدر تنبيه صوتي كلما بدأت مكالمة جديدة (يستلزم تطبيق نكست كلاود للمحادثة Talk)",
+    "Web push settings" : "إعدادات الإشعارات الفورية عبر الويب",
+    "Allow web push for browsers" : "السماح بالإشعارات الفورية عبر الويب للمتصفحات",
     "None" : "لا شيء",
     "You need to set up your email address before you can receive notification emails." : "عليك إضافة بريدك الإلكتروني قبل تلقي رسائل الإشعارات.",
     "Also repeat sound on a secondary speaker" : "كرِّر الصوت كذلك على مكبر الصوت الثانوي",
     "Selection of the speaker device is currently not supported by Safari" : "إختيار جهاز مكبر الصوت غير مدعوم حاليّاً على مستعرض سافاري",
-    "Select a device" : "إختر جهازاً",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "هذا التطبيق يوٌفر الواجهة و الخلفية لمُدخل برمجة التطبيقات API الموجودة في نكست كلاود للإشعارات Notifications.\n\n\t\tتستغل التطبيقات المتعددة هذه الواجهة لإشعار المستخدم عبر الويب على الشاشة و كذلك لمزامنة تطبيق العميل حول أمورٍ عديدة؛ منها:\n📬ملفات تمّت مشاركتها معك من خوادم اتحادية remote share.\n📑 إشارات mentions إليك في كتابات المستخدمين الآخرين.\n🚢تحديثات updates مُتاحة للتطبيقات أو لنكست كلاود نفسه.\n📣إعلانات announcements إعلانات تبث عبر النظام بواسطة المدير."
+    "Select a device" : "إختر جهازاً"
 },"pluralForm" :"nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;"
 }
