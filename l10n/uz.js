@@ -48,7 +48,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "E-pochta xabarnomalarini olishdan oldin elektron pochta manzilingizni sozlashingiz kerak.",
     "Also repeat sound on a secondary speaker" : "Shuningdek, ovozni ikkinchi darajali karnayda takrorlang",
     "Selection of the speaker device is currently not supported by Safari" : "Dinamik qurilmani tanlash hozirda Safari tomonidan qo'llab-quvvatlanmaydi",
-    "Select a device" : "Qurilmani tanlang",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Bu ilova Nextcloud’da mavjud bildirishnoma API’si uchun backend va frontendni taqdim etadi.\n\t\tAPI boshqa ilovalar tomonidan foydalanuvchilarni veb-UI-da xabardor qilish va mijozlarni turli narsalar haqida sinxronlashtirish uchun ishlatiladi. Ayrim misollar:\n\n📬 Federativ fayl almashish: Siz yangi masofaviy almashishni oldingiz\n\n📑 Sharhlar: Boshqa foydalanuvchi faylga izohda sizni eslatib o‘tdi\n\n🚢 Yangilanish haqida bildirishnoma: ilova yoki keyingi bulutning oʻzi uchun yangilanish mavjud\n\n📣 E'lon markazi: Admin tomonidan e'lon e'lon qilingan"
+    "Select a device" : "Qurilmani tanlang"
 },
 "nplurals=1; plural=0;");

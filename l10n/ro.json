@@ -46,7 +46,6 @@
     "You need to set up your email address before you can receive notification emails." : "Trebuie să-ți configurezi adresa de e-mail înainte de a putea primi e-mailuri de notificare.",
     "Also repeat sound on a secondary speaker" : "Redă sunetul și pe un difuzor secundar",
     "Selection of the speaker device is currently not supported by Safari" : "Safari nu acceptă momentan selectarea difuzorului",
-    "Select a device" : "Selectează un dispozitiv",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Această aplicație oferă un backend și un frontend pentru API-ul de notificări disponibil în Nextcloud.\n\t\tAPI-ul este folosit de alte aplicații pentru a notifica utilizatorii, în interfața web și în clienții de sincronizare, despre diverse lucruri. Câteva exemple:\n\n📬 Partajare federată de fișiere: ai primit o partajare nouă la distanță\n\n📑 Comentarii: alt utilizator te-a menționat într-un comentariu la un fișier\n\n🚢 Notificări de actualizare: este disponibilă o actualizare pentru o aplicație sau pentru Nextcloud\n\n📣 Centrul de anunțuri: un administrator a publicat un anunț"
+    "Select a device" : "Selectează un dispozitiv"
 },"pluralForm" :"nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 }
