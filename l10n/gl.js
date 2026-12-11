@@ -48,7 +48,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "É necesario definir o enderezo de correo para poder recibir correos de notificación.",
     "Also repeat sound on a secondary speaker" : "Repetir tamén o son nun altofalante secundario",
     "Selection of the speaker device is currently not supported by Safari" : "Safari non admite actualmente a selección do dispositivo de altofalante",
-    "Select a device" : "Seleccione un dispositivo",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Esta aplicación fornece unha infraestrutura e unha interface para a API de notificacións dispoñíbeis en Nextcloud.\n\t\tOutras aplicacións empregan a API para informar aos usuarios na interface web e sincronizar os clientes sobre varias cousas. Algúns exemplos son:\n\n📬 Compartición federada de ficheiros: Recibiu unha nova compartición remota\n\n📑 Comentarios: Outro usuario mencionouno a Vde. no comentario dun ficheiro\n\n🚢 Notificación de actualización: Actualización dispoñíbel para unha aplicación ou o propio Nexcloud\n\n📣 Centro de anuncios: Un administrador enviou un anuncio"
+    "Select a device" : "Seleccione un dispositivo"
 },
 "nplurals=2; plural=(n != 1);");

@@ -37,7 +37,6 @@ OC.L10N.register(
     "Play sound when a new notification arrives" : "Reproducir un soníu cuando llegue un avisu",
     "Play sound when a call started (requires Nextcloud Talk)" : "Reproducir un soníu cuando comience una llamada (rique Nextcloud Talk)",
     "None" : "Nada",
-    "You need to set up your email address before you can receive notification emails." : "Tienes de configurar una direición de corréu electrónicu enantes de poder recibir mensaxes d'avisu.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Esta aplicación forne un backend y un frontal pa l'API d'avisos disponible en Nextcloud.\n\t\tL'API úsenla otres aplicaciones p'avisar a los usuarios na IU web y sincronizar los veceros. Dalgunos exemplos:\n\n📬 Compartición de ficheros federada: recibiesti una compartición remota nueva\n\n📑 Comentarios: otru usuariu mentóte nel comentariu d'un ficheru.\n\n🚢 Avisu d'anovamientu: un avisu p'anovar una aplicación o la propia instancia de Nextcloud\n\n📣 Centru d'anuncios: l'alministración espublizó un anunciu"
+    "You need to set up your email address before you can receive notification emails." : "Tienes de configurar una direición de corréu electrónicu enantes de poder recibir mensaxes d'avisu."
 },
 "nplurals=2; plural=(n != 1);");

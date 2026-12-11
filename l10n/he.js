@@ -27,7 +27,6 @@ OC.L10N.register(
     "Play sound when a new notification arrives" : "השמעת צליל כאשר התרעה חדשה מגיעה",
     "Play sound when a call started (requires Nextcloud Talk)" : "השמעת צליל כאשר נכנסת שיחה (דורש Nextcloud Talk)",
     "None" : "ללא",
-    "You need to set up your email address before you can receive notification emails." : "יש להגדיר כתובת דואר אלקטרוני לפני שניתן יהיה לקבל דיווחים.",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "יישום זה מספק backend ו- frontend עבור ממשק ה-API להודעות הזמין ב- Nextcloud.\nה-API משמש אפליקציות אחרות כדי להודיע למשתמשים בממשק המשתמש באינטרנט ולסנכרן לקוחות על דברים שונים. חלק מהדוגמאות הן:\n\n📬 שיתוף קבצים מאוחד: קיבלתם שיתוף מרוחק חדש\n\n📑 הערות: משתמש אחר הזכיר אותך בתגובה לקובץ\n\n🚢 הודעת עדכון: עדכון זמין לאפליקציה או ל- Nextcloud עצמו\n\n📣 מרכז הודעות: הודעה פורסמה על ידי מנהל המערכת"
+    "You need to set up your email address before you can receive notification emails." : "יש להגדיר כתובת דואר אלקטרוני לפני שניתן יהיה לקבל דיווחים."
 },
 "nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;");

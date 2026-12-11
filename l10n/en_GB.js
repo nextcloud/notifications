@@ -49,7 +49,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "You need to set up your email address before you can receive notification emails.",
     "Also repeat sound on a secondary speaker" : "Also repeat sound on a secondary speaker",
     "Selection of the speaker device is currently not supported by Safari" : "Selection of the speaker device is currently not supported by Safari",
-    "Select a device" : "Select a device",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin"
+    "Select a device" : "Select a device"
 },
 "nplurals=2; plural=(n != 1);");
