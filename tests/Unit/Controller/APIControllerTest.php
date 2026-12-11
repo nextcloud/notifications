@@ -9,16 +9,19 @@ declare(strict_types=1);
 namespace OCA\Notifications\Tests\Unit\Controller;
 
 use OCA\Notifications\App;
+use OCA\Notifications\AuditLog\Operation;
 use OCA\Notifications\Controller\APIController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Notification\IManager;
 use OCP\Notification\IncompleteNotificationException;
 use OCP\Notification\INotification;
@@ -40,6 +43,7 @@ class APIControllerTest extends TestCase {
 	protected IL10N&MockObject $l;
 	protected LoggerInterface&MockObject $logger;
 	protected IGroupManager&MockObject $groupManager;
+	protected IEventDispatcher&MockObject $eventDispatcher;
 
 	protected APIController $controller;
 
@@ -57,6 +61,7 @@ class APIControllerTest extends TestCase {
 		$this->l = $this->createMock(IL10N::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
 		$this->controller = new APIController(
 			'notifications',
@@ -70,6 +75,7 @@ class APIControllerTest extends TestCase {
 			$this->l,
 			$this->logger,
 			$this->groupManager,
+			$this->eventDispatcher,
 		);
 	}
 
@@ -89,7 +95,7 @@ class APIControllerTest extends TestCase {
 	public function testGenerateNotification(string $userId, string $short, string $long, bool $createNotification, ?bool $notifyThrows, bool $validLong, ?string $user, int $time, ?string $hexTime, int $statusCode): void {
 		if ($user !== null) {
 			$u = $this->createMock(IUser::class);
-			$u->expects($createNotification ? $this->once() : $this->never())
+			$u->expects($createNotification ? $this->atLeastOnce() : $this->never())
 				->method('getUID')
 				->willReturn($user);
 		} else {
@@ -158,10 +164,23 @@ class APIControllerTest extends TestCase {
 			}
 		}
 
+		$this->notificationApp->method('getLastInsertedId')->willReturn(42);
+		$events = [];
+		$this->eventDispatcher->expects($statusCode === Http::STATUS_OK ? $this->once() : $this->never())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (CriticalActionPerformedEvent $event) use (&$events): void {
+				$events[] = $event;
+			});
+
 		$response = $this->controller->generateNotification($userId, $short, $long);
 
 		$this->assertInstanceOf(DataResponse::class, $response);
 		$this->assertSame($statusCode, $response->getStatus());
+		if ($statusCode === Http::STATUS_OK) {
+			$this->assertSame('Admin notification %s was sent to user %s', $events[0]->getLogMessage());
+			$this->assertSame(['notificationId' => 42, 'userId' => $user], $events[0]->getParameters());
+			$this->assertSame(Operation::AdminNotificationSent->value, $events[0]->getOperation());
+		}
 	}
 
 	private function mockUser(string $uid): IUser&MockObject {
