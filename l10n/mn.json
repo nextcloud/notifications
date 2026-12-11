@@ -46,7 +46,6 @@
     "You need to set up your email address before you can receive notification emails." : "Та цахим шуудангаар мэдэгдэл хүлээн авахын тулд цахим шуудангаа тохируулна уу?",
     "Also repeat sound on a secondary speaker" : "Хоёрдогч чанга яригч дээр мөн дуу давтах",
     "Selection of the speaker device is currently not supported by Safari" : "Чанга яригч төхөөрөмж сонгохыг Safari одоогоор дэмждэггүй",
-    "Select a device" : "Төхөөрөмж сонгох",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Энэ апп нь Nextcloud дээрх мэдэгдлийн API-д зориулсан backend болон frontend-ийг хангадаг.\n\t\tЭнэхүү API-г бусад аппууд вэб UI дахь хэрэглэгчид болон синк клиентүүдэд янз бүрийн зүйлийн талаар мэдэгдэхэд ашигладаг. Зарим жишээ нь:\n\n📬 Холбоост файл түгээлт: Та шинэ алсын түгээлт хүлээн авлаа\n\n📑 Сэтгэгдлүүд: Өөр хэрэглэгч файл дээрх сэтгэгдэлд таныг дурдсан\n\n🚢 Шинэчлэлтийн мэдэгдэл: Апп эсвэл nextcloud-ийн шинэчлэлт боломжтой\n\n📣 Зарлалын төв: Админ зарлал байршуулсан"
+    "Select a device" : "Төхөөрөмж сонгох"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

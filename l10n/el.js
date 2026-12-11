@@ -48,7 +48,6 @@ OC.L10N.register(
     "You need to set up your email address before you can receive notification emails." : "Πρέπει να ρυθμίσετε τη διεύθυνση email σας για να μπορείτε να λαμβάνετε μηνύματα ηλεκτρονικού ταχυδρομείου ειδοποίησης.",
     "Also repeat sound on a secondary speaker" : "Επανάληψη ήχου και σε δευτερεύον ηχείο",
     "Selection of the speaker device is currently not supported by Safari" : "Η επιλογή συσκευής ηχείου δεν υποστηρίζεται προς το παρόν από το Safari",
-    "Select a device" : "Επιλογή συσκευής",
-    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "Αυτή η εφαρμογή παρέχει ένα backend και frontend για το API ειδοποιήσεων που είναι διαθέσιμο στο Nextcloud.\n\t\tΤο API χρησιμοποιείται από άλλες εφαρμογές για την ειδοποίηση των χρηστών στη διεπαφή ιστού και στους πελάτες συγχρονισμού για διάφορα θέματα. Κάποια παραδείγματα είναι:\n\n📬 Ομοσπονδιακή κοινή χρήση αρχείων: Λάβατε μια νέα απομακρυσμένη κοινή χρήση\n\n📑 Σχόλια: Ένας άλλος χρήστης σας ανέφερε σε ένα σχόλιο σε ένα αρχείο\n\n🚢 Ειδοποίηση ενημέρωσης: Διαθέσιμη ενημέρωση για μια εφαρμογή ή το ίδιο το Nextcloud\n\n📣 Κέντρο ανακοινώσεων: Δημοσιεύτηκε μια ανακοίνωση από έναν διαχειριστή"
+    "Select a device" : "Επιλογή συσκευής"
 },
 "nplurals=2; plural=(n != 1);");
