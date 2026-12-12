@@ -6,7 +6,7 @@
 		"sort-packages": true
 	},
 	"require-dev": {
-		"nextcloud/rector": "^0.5.2",
+		"nextcloud/rector": "^0.6.0",
 		"rector/rector": "^2.9"
 	},
 	"autoload": {
