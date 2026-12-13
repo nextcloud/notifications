@@ -13,12 +13,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/nextcloud-deps/ocp.git",
-                "reference": "3f553aacf7a176cf09c7d60748b0fba755feb14b"
+                "reference": "af919c5b11a8556a281992d727a900650db27bb9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nextcloud-deps/ocp/zipball/3f553aacf7a176cf09c7d60748b0fba755feb14b",
-                "reference": "3f553aacf7a176cf09c7d60748b0fba755feb14b",
+                "url": "https://api.github.com/repos/nextcloud-deps/ocp/zipball/af919c5b11a8556a281992d727a900650db27bb9",
+                "reference": "af919c5b11a8556a281992d727a900650db27bb9",
                 "shasum": ""
             },
             "require": {
@@ -58,8 +58,8 @@
                 "issues": "https://github.com/nextcloud-deps/ocp/issues",
                 "source": "https://github.com/nextcloud-deps/ocp/tree/stable35"
             },
-            "time": "2026-12-11T12:42:27+00:00",
-            "published-time": "2026-12-11T12:42:31+00:00"
+            "time": "2026-12-12T12:52:49+00:00",
+            "published-time": "2026-12-12T12:52:53+00:00"
         },
         {
             "name": "psr/clock",
