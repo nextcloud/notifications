@@ -26,7 +26,8 @@
 					v-if="notifications.length > 0"
 					class="notification-wrapper"
 					name="list"
-					tag="ul">
+					tag="ul"
+					:css="open">
 					<NotificationItem
 						v-if="hasThrottledPushNotifications"
 						:key="-2016"
@@ -37,7 +38,8 @@
 						:ref="(el) => setItemRef(el, notification.notificationId)"
 						:class="{ 'notification--new': notification.notificationId > lastOpenMaxId }"
 						:notification="notification"
-						@remove="onRemove(index)" />
+						@remove="onRemove(index)"
+						@close="open = false" />
 				</transition-group>
 
 				<!-- No notifications -->
@@ -222,6 +224,7 @@ export default {
 			lastOpenMaxId: 0,
 			/** True for 5 s after all notifications are cleared — inbox zero celebration */
 			showInboxZero: false,
+			inboxZeroTimeout: null,
 		}
 	},
 
@@ -251,17 +254,6 @@ export default {
 			}
 
 			return ''
-		},
-	},
-
-	watch: {
-		'notifications.length': function(newLen, oldLen) {
-			if (newLen === 0 && oldLen > 0) {
-				this.showInboxZero = true
-				setTimeout(() => {
-					this.showInboxZero = false
-				}, 5000)
-			}
 		},
 	},
 
@@ -384,6 +376,7 @@ export default {
 				.delete(generateOcsUrl('apps/notifications/api/v2/notifications'))
 				.then(() => {
 					this.notifications = []
+					this.celebrateInboxZero()
 					setTimeout(() => {
 						this.open = false
 					}, 3_000) // confetti-burst animation length + a bit of extra time
@@ -400,6 +393,17 @@ export default {
 			this.itemRefs.get(neighbor?.notificationId)?.focus()
 			this.notifications.splice(index, 1)
 			setCurrentTabAsActive(this.tabId)
+			if (this.notifications.length === 0) {
+				this.celebrateInboxZero()
+			}
+		},
+
+		celebrateInboxZero() {
+			clearTimeout(this.inboxZeroTimeout)
+			this.showInboxZero = true
+			this.inboxZeroTimeout = setTimeout(() => {
+				this.showInboxZero = false
+			}, 5000)
 		},
 
 		/**
