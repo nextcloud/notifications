@@ -722,11 +722,18 @@ class Push {
 	 * Delete expired web push subscriptions
 	 */
 	protected function webPushCallback(MessageSentReport $report): void {
-		if ($report->isSubscriptionExpired()) {
-			$this->deleteWebPushTokenByEndpoint($report->getEndpoint());
-		} elseif ($report->getResponse()?->getStatusCode() === 429) {
-			$retryAfter = (int)($report->getResponse()?->getHeader('Retry-After')[0] ?? '60');
-			$this->cache->set('wp.' . $report->getEndpoint(), true, $retryAfter);
+		// This runs once per message while the rest of the batch may still be in flight, and the
+		// queue has already been emptied: an exception leaving here would abort flushPooled() and
+		// the remaining pushes of the batch would be lost. Log it and carry on instead.
+		try {
+			if ($report->isSubscriptionExpired()) {
+				$this->deleteWebPushTokenByEndpoint($report->getEndpoint());
+			} elseif ($report->getResponse()?->getStatusCode() === 429) {
+				$retryAfter = (int)($report->getResponse()?->getHeader('Retry-After')[0] ?? '60');
+				$this->cache->set('wp.' . $report->getEndpoint(), true, $retryAfter);
+			}
+		} catch (\Throwable $e) {
+			$this->log->error('Error while handling a web push result: ' . $e->getMessage(), ['exception' => $e]);
 		}
 	}
 
