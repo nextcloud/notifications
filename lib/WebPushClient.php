@@ -73,10 +73,8 @@ class WebPushClient {
 		// queue for a free connection instead of each opening its own, which could otherwise run
 		// into the open file limit or get the server throttled by the push service.
 		$handler = new CurlMultiHandler([
-			'options' => [
-				\CURLMOPT_MAX_HOST_CONNECTIONS => self::MAX_HOST_CONNECTIONS,
-				\CURLMOPT_MAX_TOTAL_CONNECTIONS => self::MAX_TOTAL_CONNECTIONS,
-			],
+			'max_host_connections' => self::MAX_HOST_CONNECTIONS,
+			'max_total_connections' => self::MAX_TOTAL_CONNECTIONS,
 		]);
 		$adapter = new ClientAdapter($this->clientService->newClient($handler));
 		$factory = new HttpFactory();
