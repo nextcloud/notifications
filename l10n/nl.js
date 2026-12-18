@@ -37,7 +37,7 @@ OC.L10N.register(
     "An error occurred while updating your settings." : "Er is een fout opgetreden bij het bijwerken van je instellingen.",
     "Notifications defaults" : "Standaardinstellingen voor meldingen",
     "Configure the default notification settings" : "De standaardinstellingen voor meldingen configureren",
-    "Send email reminders about unhandled notifications after:" : "E-mailherinneringen over onverwerkte meldingen versturen na:",
+    "Send email reminders about unhandled notifications after:" : "E-mailherinneringen over onverwerkte meldingen verzenden na:",
     "Play sound when a new notification arrives" : "Geluid afspelen wanneer er een nieuwe melding binnenkomt",
     "Play sound when a call started (requires Nextcloud Talk)" : "Geluid afspelen wanneer een oproep start (vereist Nextcloud Talk)",
     "Web push settings" : "Instellingen voor web push",
