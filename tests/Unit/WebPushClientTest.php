@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Notifications\Tests\Unit;
 
+use GuzzleHttp\Handler\CurlMultiHandler;
 use OCA\Notifications\Vendor\Minishlink\WebPush\MessageSentReport;
 use OCA\Notifications\WebPushClient;
 use OCP\AppFramework\Services\IAppConfig;
@@ -112,7 +113,11 @@ class WebPushClientTest extends TestCase {
 			)
 			->willReturn($promise);
 
-		$this->clientService->method('newClient')->willReturn($httpClient);
+		// A batch must not be sent one request after the other.
+		$this->clientService->expects($this->once())
+			->method('newClient')
+			->with($this->isInstanceOf(CurlMultiHandler::class))
+			->willReturn($httpClient);
 
 		$client = new WebPushClient($this->appConfig, $this->clientService);
 		$client->enqueue(
