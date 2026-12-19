@@ -7,37 +7,83 @@
 
 [![REUSE status](https://api.reuse.software/badge/github.com/nextcloud/notifications)](https://api.reuse.software/info/github.com/nextcloud/notifications)
 
-This app provides a backend and frontend for the notification API available in [Nextcloud](https://github.com/nextcloud/server/).
-The API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:
+The Notifications app implements [Nextcloud](https://github.com/nextcloud/server/)’s
+notification backend and web interface. Other apps use the notification API to send
+notifications to users, while clients can use it to read and dismiss them. Depending
+on configuration, notifications can also be delivered by email or push notification.
+Administrators can also generate notifications directly via the command line or HTTP
+API.
 
-* 📬 [Federated file sharing](https://github.com/nextcloud/server/tree/master/apps/federatedfilesharing): You received a new remote share
+Examples include:
+
 * 📑 [Comments](https://github.com/nextcloud/server/tree/master/apps/comments): Another user mentioned you in a comment on a file
-* 🚢 [Update notification](https://github.com/nextcloud/server/tree/master/apps/updatenotification): Available update for an app or nextcloud itself
+* 📬 [Federated file sharing](https://github.com/nextcloud/server/tree/master/apps/federatedfilesharing): You received a new remote share
+* 🚢 [Update notification](https://github.com/nextcloud/server/tree/master/apps/updatenotification): Available update for an app or Nextcloud itself
 * 📣 [Announcement center](https://github.com/nextcloud/announcementcenter): An announcement was posted by an admin
 
 ## Screenshot
 
-![Screenshot of the notification icon and dropdown](https://raw.githubusercontent.com/nextcloud/notifications/master/docs/screenshot.png)
+![Screenshot of the notification icon and dropdown](docs/screenshot.png)
 
+## Push mechanisms
 
-## Developers
+- **[Web push](docs/webpush-v2.md)** delivers notifications through a browser
+  push service, including when no Nextcloud tab is open.
+- **[Mobile push](docs/push-v2.md)** delivers notifications to the official
+  Google Play and Apple App Store apps through a push proxy and Google or
+  Apple push services.
+- **Client Push** ([`notify_push`](https://github.com/nextcloud/notify_push))
+  signals connected clients about server-side changes, reducing polling.
+  When available, the Notifications web interface can use it to fetch updated
+  notifications.
 
-### Install and enable the notifications app
+Client Push and web push can be used together. When both are available, the
+web interface uses Client Push to refresh notifications while a tab is open;
+web push can still deliver background notifications when no tab is open.
 
-- Clone this app into the "apps" folder of your nextcloud instance.
+## Activity and notifications
+
+The [Activity app](https://github.com/nextcloud/activity) records events in an
+activity stream. The Notifications app delivers notifications that users can
+view and dismiss. Nextcloud provides separate Activity and Notification APIs.
+
+The Activity app can use the Notification API to generate notifications for
+activity events, depending on the event and user settings. Other apps can also
+create notifications directly through the Notification API.
+
+## Documentation
+
+- [Send and resolve notifications from an app](docs/notification-workflow.md)
+- [Read and dismiss notifications from a client: v2](docs/ocs-endpoint-v2.md) ([v1](docs/ocs-endpoint-v1.md))
+- [Integrate mobile push notifications](docs/push-v2.md)
+- [Integrate web push notifications](docs/webpush-v2.md)
+- [Generate notifications as an administrator](docs/admin-notifications.md)
+
+## Contributing to the Notifications app
+
+### Install and enable the Notifications app
+
+- Clone this app into the `apps` folder of your Nextcloud instance.
+  Choose a branch compatible with your Nextcloud version; supported versions
+  are listed in that branch's `appinfo/info.xml`. Replace `BRANCH` below
+  with the chosen branch name.
+
 ```bash
-git clone https://github.com/nextcloud/notifications.git
+git clone --branch BRANCH https://github.com/nextcloud/notifications.git
+cd notifications
 ```
 
-- Enable the app (Log in as the admin into your nextcloud, go to "+ Apps" and search for the "notifications" app to
- enable it).
+- From the app's root folder, install dependencies and build the frontend.
+  This requires Composer, Node.js and npm; see `package.json` for supported
+  Node.js and npm versions.
 
-- When you modified the code make sure to execute `make dev-setup` from within the app´s root folder to install develop dependencies and afterwards build the javascript with `make build-js-production`.
+```bash
+make dev-setup
+make build-js-production
+```
+
+- Log in to Nextcloud as an administrator, go to **Apps**, and enable
+  **Notifications**.
+
+- After changing frontend code, run `make build-js-production` again.
  
-### Creating notifications for your app
-
-For information how to make your app interact with the notifications app, see
-[Sending and processing/"mark as read" notifications as a Nextcloud App](https://github.com/nextcloud/notifications/blob/master/docs/notification-workflow.md)
-in the wiki.
-
-If you want to present notifications as a client, see [Reading and deleting notifications as an Nextcloud Client](https://github.com/nextcloud/notifications/blob/master/docs/ocs-endpoint-v1.md).
