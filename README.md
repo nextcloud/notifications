@@ -21,6 +21,10 @@ Examples include:
 * 🚢 [Update notification](https://github.com/nextcloud/server/tree/master/apps/updatenotification): Available update for an app or Nextcloud itself
 * 📣 [Announcement center](https://github.com/nextcloud/announcementcenter): An announcement was posted by an admin
 
+## Screenshot
+
+![Screenshot of the notification icon and dropdown](docs/screenshot.png)
+
 ## Push mechanisms
 
 - **[Web push](docs/webpush-v2.md)** delivers notifications through a browser
@@ -37,9 +41,15 @@ Client Push and web push can be used together. When both are available, the
 web interface uses Client Push to refresh notifications while a tab is open;
 web push can still deliver background notifications when no tab is open.
 
-## Screenshot
+## Activity and notifications
 
-![Screenshot of the notification icon and dropdown](docs/screenshot.png)
+The [Activity app](https://github.com/nextcloud/activity) records events in an
+activity stream. The Notifications app delivers notifications that users can
+view and dismiss. Nextcloud provides separate Activity and Notification APIs.
+
+The Activity app can use the Notification API to generate notifications for
+activity events, depending on the event and user settings. Other apps can also
+create notifications directly through the Notification API.
 
 ## Documentation
 
