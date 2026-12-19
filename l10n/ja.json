@@ -13,6 +13,7 @@
     "Push notifications - Fair use policy" : "プッシュ通知 - フェアユースポリシー",
     "Nextcloud GmbH sponsors a free push notification gateway for private users. To ensure good service, the gateway limits the number of push notifications per server and the limit was reached for this server. For enterprise users, a more scalable gateway is available." : "Nextcloud GmbHは、個人ユーザー向けに無料のプッシュ通知ゲートウェイを提供しています。良好なサービスを確保するために、ゲートウェイはサーバーごとのプッシュ通知の数を制限していますが、このサーバーでは制限に達しました。企業ユーザー向けには、よりスケーラブルなゲートウェイが利用可能です。",
     "This app provides a backend and frontend for the notification API available in Nextcloud." : "このアプリは、Nextcloudで利用可能な通知APIのバックエンドとフロントエンドを提供します。",
+    "This app provides a backend and frontend for the notification API available in Nextcloud.\n\t\tThe API is used by other apps to notify users in the web UI and sync clients about various things. Some examples are:\n\n📬 Federated file sharing: You received a new remote share\n\n📑 Comments: Another user mentioned you in a comment on a file\n\n🚢 Update notification: Available update for an app or Nextcloud itself\n\n📣 Announcement center: An announcement was posted by an admin" : "このアプリは、Nextcloudで利用可能な通知APIのバックエンドとフロントエンドを提供します。\n\t\tこのAPIは、他のアプリがWeb UIや同期クライアント上のユーザーにさまざまな情報を通知するために使用されます。例としては次のようなものがあります：\n\n📬 フェデレーテッドファイル共有：新しいリモート共有を受け取りました\n\n📑 コメント：他のユーザーがファイルへのコメントであなたに言及しました\n\n🚢 更新通知：アプリまたはNextcloud本体の更新が利用可能です\n\n📣 お知らせセンター：管理者からお知らせが投稿されました",
     "Failed to perform action" : "アクションの実行に失敗",
     "Dismiss" : "閉じる",
     "Contact Nextcloud GmbH" : "Nextcloud GmbH への問い合わせ",
