@@ -76,7 +76,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 1.0.3
 	- license: MIT
 - semver
-	- version: 7.8.5
+	- version: 7.8.6
 	- license: ISC
 - vite
 	- version: 7.3.8
