@@ -15,8 +15,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\InvalidValueException;
-use OCP\RichObjectStrings\IValidator;
 use OCP\RichObjectStrings\InvalidObjectExeption;
+use OCP\RichObjectStrings\IValidator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -167,7 +167,7 @@ HELP)
 				try {
 					$this->validateRichParameters($subject, $subjectParameters);
 				} catch (InvalidObjectExeption $e) {
-					$errorOutput->writeln('Invalid --short-parameters: ' . json_encode($e->getMessage(), JSON_INVALID_UTF8_SUBSTITUTE), OutputInterface::OUTPUT_RAW);
+					$errorOutput->writeln('Invalid --short-parameters: ' . json_encode($e->getMessage(), JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 					return 1;
 				}
 				$storeSubjectParameters = ['subject' => $subject, 'parameters' => $subjectParameters];
@@ -184,7 +184,7 @@ HELP)
 				try {
 					$this->validateRichParameters($message, $messageParameters);
 				} catch (InvalidObjectExeption $e) {
-					$errorOutput->writeln('Invalid --long-parameters: ' . json_encode($e->getMessage(), JSON_INVALID_UTF8_SUBSTITUTE), OutputInterface::OUTPUT_RAW);
+					$errorOutput->writeln('Invalid --long-parameters: ' . json_encode($e->getMessage(), JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
 					return 1;
 				}
 				$storeMessageParameters = ['message' => $message, 'parameters' => $messageParameters];
