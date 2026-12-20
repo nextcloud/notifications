@@ -90,7 +90,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 8.2.4
 	- license: MIT
 - semver
-	- version: 7.8.5
+	- version: 7.8.6
 	- license: ISC
 - tabbable
 	- version: 6.5.1
@@ -99,7 +99,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 1.12.0
 	- license: MIT
 - vite
-	- version: 7.3.7
+	- version: 7.3.8
 	- license: MIT
 - vite-plugin-node-polyfills
 	- version: 0.28.0
