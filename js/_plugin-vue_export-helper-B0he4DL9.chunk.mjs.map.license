@@ -58,7 +58,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 3.2.0
 	- license: GPL-3.0-or-later
 - @nextcloud/vue
-	- version: 9.14.1
+	- version: 9.15.0
 	- license: AGPL-3.0-or-later
 - @nextcloud/vue-select
 	- version: 4.1.0
@@ -85,5 +85,5 @@ This file is generated from multiple sources. Included packages:
 	- version: 0.28.0
 	- license: MIT
 - vue-router
-	- version: 5.4.0
+	- version: 5.7.6
 	- license: MIT
