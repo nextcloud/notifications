@@ -15,12 +15,15 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use OCP\Notification\InvalidValueException;
+use OCP\RichObjectStrings\InvalidObjectExeption;
 use OCP\RichObjectStrings\IValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Tester\CommandTester;
 use Test\TestCase;
 
 #[Group(name: 'DB')]
@@ -125,6 +128,8 @@ class GenerateTest extends TestCase {
 				$this->notificationManager->expects($this->once())
 					->method('notify')
 					->with($n);
+				$this->notificationApp->method('getLastInsertedId')
+					->willReturn(42);
 			} elseif ($notifyThrows === true) {
 				$this->notificationManager->expects($this->once())
 					->method('notify')
@@ -147,5 +152,103 @@ class GenerateTest extends TestCase {
 
 		$return = self::invokePrivate($this->command, 'execute', [$input, $output]);
 		$this->assertSame($exitCode, $return);
+	}
+
+	public static function dataRejectedOptions(): array {
+		return [
+			'object type only' => [['--object-type' => 'update'], '--object-type and --object-id must be supplied together', false],
+			'object ID only' => [['--object-id' => 'libx'], '--object-type and --object-id must be supplied together', false],
+			'long parameters without a message' => [['--long-parameters' => '{}'], '--long-parameters requires a non-empty --long-message', false],
+			'non-string rich object type' => [['--short-parameters' => '{"user":{"type":[]}}'], 'Invalid --short-parameters: "A Rich object type must be a string"', false],
+			'validator rejects long parameters' => [['--long-message' => 'Hello {user}', '--long-parameters' => '{}'], 'Invalid --long-parameters: "Parameter is undefined"', true],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataRejectedOptions')]
+	public function testRejectedOptions(array $options, string $diagnostic, bool $validatorThrows): void {
+		$this->stubUser();
+		if ($validatorThrows) {
+			$this->richValidator->expects($this->once())
+				->method('validate')
+				->willThrowException(new InvalidObjectExeption('Parameter is undefined'));
+		} else {
+			$this->richValidator->expects($this->never())->method('validate');
+		}
+		$this->notificationManager->expects($this->never())->method('createNotification');
+		$this->notificationManager->expects($this->never())->method('markProcessed');
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		$tester = $this->runIdOnly($options);
+		$this->assertSame(1, $tester->getStatusCode());
+		$this->assertSame('', $tester->getDisplay());
+		$this->assertSame($diagnostic . "\n", $tester->getErrorOutput(true));
+	}
+
+	public static function dataIdOnlyReplacement(): array {
+		return [
+			'success' => [42, false, 0, "42\n", ''],
+			'missing ID' => [null, false, 1, '', "No notification ID was recorded\nPrevious matching notifications may already have been marked as processed\n"],
+			'invalid object ID' => [null, true, 1, '', "--object-id must be non-empty and at most 64 bytes\n"],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataIdOnlyReplacement')]
+	public function testIdOnlyReplacement(?int $id, bool $invalidObjectId, int $exitCode, string $stdout, string $stderr): void {
+		$this->stubUser();
+		$this->timeFactory->method('getDateTime')->willReturn(new \DateTime());
+
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setSubject'] as $method) {
+			$notification->method($method)->willReturnSelf();
+		}
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		if ($invalidObjectId) {
+			$notification->method('setObject')->with('update', '')
+				->willThrowException(new InvalidValueException('objectId'));
+		} else {
+			$notification->method('setObject')->with('update', 'libx')->willReturnSelf();
+		}
+
+		$replacementAttempted = false;
+		if (!$invalidObjectId) {
+			$this->notificationManager->expects($this->once())->method('markProcessed')->with($notification)
+				->willReturnCallback(static function () use (&$replacementAttempted): void {
+					$replacementAttempted = true;
+				});
+			$this->notificationManager->expects($this->once())->method('notify')->with($notification)
+				->willReturnCallback(function () use (&$replacementAttempted): void {
+					$this->assertTrue($replacementAttempted);
+				});
+			$this->notificationApp->expects($this->once())->method('getLastInsertedId')->willReturn($id);
+		} else {
+			$this->notificationManager->expects($this->never())->method('markProcessed');
+			$this->notificationManager->expects($this->never())->method('notify');
+			$this->notificationApp->expects($this->never())->method('getLastInsertedId');
+		}
+
+		$tester = $this->runIdOnly([
+			'--object-type' => 'update',
+			'--object-id' => $invalidObjectId ? '' : 'libx',
+			'--short-parameters' => '[]',
+		]);
+		$this->assertSame($exitCode, $tester->getStatusCode());
+		$this->assertSame($stdout, $tester->getDisplay(true));
+		$this->assertSame($stderr, $tester->getErrorOutput(true));
+	}
+
+	private function stubUser(): void {
+		$user = $this->createStub(IUser::class);
+		$user->method('getUID')->willReturn('user');
+		$this->userManager->method('get')->willReturn($user);
+	}
+
+	private function runIdOnly(array $options): CommandTester {
+		$tester = new CommandTester($this->command);
+		$tester->execute([
+			'user-id' => 'user',
+			'short-message' => 'Library updated',
+			'--output-id-only' => true,
+		] + $options, ['capture_stderr_separately' => true]);
+		return $tester;
 	}
 }
