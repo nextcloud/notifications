@@ -30,9 +30,6 @@ This file is generated from multiple sources. Included packages:
 - @floating-ui/dom
 	- version: 1.1.1
 	- license: MIT
-- @nextcloud/l10n
-	- version: 3.4.1
-	- license: GPL-3.0-or-later
 - @nextcloud/logger
 	- version: 3.0.3
 	- license: GPL-3.0-or-later
