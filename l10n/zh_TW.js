@@ -31,7 +31,7 @@ OC.L10N.register(
     "Never" : "從不",
     "1 hour" : "1小時",
     "3 hours" : "3小時",
-    "1 day" : "1天",
+    "1 day" : "1 天",
     "1 week" : "1週",
     "Your settings have been updated." : "您的設定已更新。",
     "An error occurred while updating your settings." : "更新您的設定時發生錯誤。",
