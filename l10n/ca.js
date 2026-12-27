@@ -45,7 +45,7 @@ OC.L10N.register(
     "Web push notifications are encrypted but routed through services provided by Mozilla, Microsoft, Apple, Google or user-choosen ones in case of mobile apps. While the content is protected, metadata such as timing and frequency of notifications may be exposed to these providers." : "Les notificacions de Web Push estan xifrades, però passen per serveis de Mozilla, Microsoft, Apple, Google o, en el cas de les aplicacions mòbils, d'altres que hagi triat l'usuari. Tot i que el contingut està protegit, aquests proveïdors poden tenir accés a metadades com ara el moment i la freqüència de les notificacions.",
     "Allow web push to be used" : "Permet l'ús de Web Push",
     "Allow web push for browsers" : "Permet Web Push per als navegadors",
-    "None" : "Només una vegada",
+    "None" : "Cap",
     "You need to set up your email address before you can receive notification emails." : "Heu de configurar la vostra adreça electrònica per a poder rebre notificacions per correu electrònic.",
     "Also repeat sound on a secondary speaker" : "Repeteix també el so en un altaveu secundari",
     "Selection of the speaker device is currently not supported by Safari" : "Actualment, Safari no admet la selecció del dispositiu d'altaveu",
