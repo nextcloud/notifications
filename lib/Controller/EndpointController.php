@@ -16,6 +16,7 @@ use OCA\Notifications\Handler;
 use OCA\Notifications\Push;
 use OCA\Notifications\ResponseDefinitions;
 use OCA\Notifications\Service\ClientService;
+use OCA\Notifications\Service\PreparedNotificationCache;
 use OCA\Notifications\TokenScopes;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
@@ -53,6 +54,7 @@ class EndpointController extends OCSController {
 		protected IUserStatusManager $userStatusManager,
 		protected ClientService $clientService,
 		protected Push $push,
+		protected PreparedNotificationCache $preparedCache,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -112,11 +114,28 @@ class EndpointController extends OCSController {
 			);
 		}
 
-		$this->manager->preloadDataForParsing($notifications, $language, NotificationPreloadReason::EndpointController);
+		$timestamps = array_map(static fn (INotification $notification): int => $notification->getDateTime()->getTimestamp(), $notifications);
+		$prepared = array_filter(
+			$this->preparedCache->get($this->getCurrentUser(), $language, $apiVersion),
+			static fn (array $entry, int $id): bool => $entry['timestamp'] === ($timestamps[$id] ?? null),
+			ARRAY_FILTER_USE_BOTH,
+		);
+		$this->manager->preloadDataForParsing(array_diff_key($notifications, $prepared), $language, NotificationPreloadReason::EndpointController);
 
 		$data = [];
+		$reusable = [];
 		$notificationIds = [];
 		foreach ($notifications as $notificationId => $notification) {
+			if (isset($prepared[$notificationId])) {
+				$item = $prepared[$notificationId]['data'];
+				if (isset($item['shouldNotify'])) {
+					$item['shouldNotify'] = $this->shouldNotify($item['app'], $hasActiveTalkDesktop);
+				}
+				$notificationIds[] = $notificationId;
+				$data[] = $item;
+				continue;
+			}
+
 			/** @var INotification $notification */
 			try {
 				$notification = $this->manager->prepare($notification, $language);
@@ -126,8 +145,20 @@ class EndpointController extends OCSController {
 				continue;
 			}
 
+			$item = $this->notificationToArray($notificationId, $notification, $apiVersion, $hasActiveTalkDesktop);
+			if ($notification->getParsedMaxAge() > 0) {
+				$reusable[$notificationId] = [
+					'expires' => $this->timeFactory->getTime() + $notification->getParsedMaxAge(),
+					'timestamp' => $timestamps[$notificationId],
+					'data' => $item,
+				];
+			}
 			$notificationIds[] = $notificationId;
-			$data[] = $this->notificationToArray($notificationId, $notification, $apiVersion, $hasActiveTalkDesktop);
+			$data[] = $item;
+		}
+
+		if ($reusable !== [] && $app === '' && $objectType === '') {
+			$this->preparedCache->set($this->getCurrentUser(), $language, $apiVersion, $reusable + $prepared);
 		}
 
 		if ($shouldFlush) {
@@ -316,19 +347,13 @@ class EndpointController extends OCSController {
 		];
 
 		if ($apiVersion !== 'v1') {
-			if ($this->request->isUserAgent([IRequest::USER_AGENT_TALK_DESKTOP])) {
-				$shouldNotify = $notification->getApp() === 'spreed';
-			} else {
-				$shouldNotify = !$hasActiveTalkDesktop || $notification->getApp() !== 'spreed';
-			}
-
 			$data = array_merge($data, [
 				'subjectRich' => $notification->getRichSubject(),
 				'subjectRichParameters' => $notification->getRichSubjectParameters(),
 				'messageRich' => $notification->getRichMessage(),
 				'messageRichParameters' => $notification->getRichMessageParameters(),
 				'icon' => $notification->getIcon(),
-				'shouldNotify' => $shouldNotify,
+				'shouldNotify' => $this->shouldNotify($data['app'], $hasActiveTalkDesktop),
 			]);
 		}
 
@@ -338,6 +363,13 @@ class EndpointController extends OCSController {
 		}
 
 		return $data;
+	}
+
+	protected function shouldNotify(string $app, bool $hasActiveTalkDesktop): bool {
+		if ($this->request->isUserAgent([IRequest::USER_AGENT_TALK_DESKTOP])) {
+			return $app === 'spreed';
+		}
+		return !$hasActiveTalkDesktop || $app !== 'spreed';
 	}
 
 	/**
