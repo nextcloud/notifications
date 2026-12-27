@@ -307,6 +307,45 @@ class PushTest extends TestCase {
 		$push->flushPayloads();
 	}
 
+	public function testFilterUsersWithDevices(): void {
+		$push = $this->getPush(['getWebPushDevicesForUsers', 'getProxyDevicesForUsers']);
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+
+		$push->expects($this->exactly(2))
+			->method('getWebPushDevicesForUsers')
+			->willReturnMap([
+				[['user1', 'user2', '3'], ['user1' => [['uid' => 'user1']]]],
+				[['user4'], []],
+			]);
+		$push->expects($this->exactly(2))
+			->method('getProxyDevicesForUsers')
+			->willReturnMap([
+				[['user1', 'user2', '3'], ['3' => [['uid' => '3']]]],
+				[['user4'], []],
+			]);
+
+		$this->assertSame(['user1', '3'], $push->filterUsersWithDevices(['user1', 'user2', '3']));
+		$this->assertSame([], $push->filterUsersWithDevices(['user4']));
+		// Already loaded
+		$this->assertSame(['user1'], $push->filterUsersWithDevices(['user1', 'user4']));
+	}
+
+	public function testFilterUsersWithDevicesNoInternet(): void {
+		$push = $this->getPush(['getWebPushDevicesForUsers', 'getProxyDevicesForUsers']);
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(false);
+
+		$push->expects($this->never())
+			->method('getWebPushDevicesForUsers');
+		$push->expects($this->never())
+			->method('getProxyDevicesForUsers');
+
+		$this->assertSame([], $push->filterUsersWithDevices(['user1']));
+	}
+
 	public function testPushToDeviceNotPrepared(): void {
 		$push = $this->getPush(['getProxyDevicesForUser']);
 		$this->keyManager->expects($this->never())

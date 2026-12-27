@@ -60,6 +60,34 @@ class AppTest extends TestCase {
 		$this->app->notify($this->notification);
 	}
 
+	public function testNotifyUsers(): void {
+		$this->push->expects($this->once())
+			->method('filterUsersWithDevices')
+			->with(['user1', 'user2', '3'])
+			->willReturn(['user1', '3']);
+		$this->handler->expects($this->once())
+			->method('addForUsers')
+			->with($this->notification, ['user1', 'user2', '3'], ['user1', '3'])
+			->willReturn([23 => 'user1', 42 => '3']);
+
+		$this->notification->method('setUser')
+			->willReturnCallback(function (string $userId): INotification {
+				$notification = $this->createMock(INotification::class);
+				$notification->method('getUser')
+					->willReturn($userId);
+				return $notification;
+			});
+		$pushed = [];
+		$this->push->expects($this->exactly(2))
+			->method('pushToDevice')
+			->willReturnCallback(function (int $id, INotification $notification) use (&$pushed): void {
+				$pushed[$id] = $notification->getUser();
+			});
+
+		$this->app->notifyUsers($this->notification, ['user1', 'user2', '3']);
+		$this->assertSame([23 => 'user1', 42 => '3'], $pushed);
+	}
+
 	public static function dataGetCount(): array {
 		return [
 			[23],

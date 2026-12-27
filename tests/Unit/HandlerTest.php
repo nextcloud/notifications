@@ -11,6 +11,7 @@ namespace OCA\Notifications\Tests\Unit;
 
 use OCA\Notifications\Exceptions\NotificationNotFoundException;
 use OCA\Notifications\Handler;
+use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Notification\IAction;
 use OCP\Notification\IManager;
@@ -272,6 +273,69 @@ class HandlerTest extends TestCase {
 			'getObjectId' => Handler::FILTER_OBJECT_TYPE_ONLY,
 		]);
 		$this->assertCount(1, $this->handler->get($byOtherType), 'Wrong notification count when filtering by another object type');
+	}
+
+	public function testAddForUsers(): void {
+		$values = [
+			'getApp' => 'testing_notifications',
+			'getDateTime' => (new \DateTime())->setTimestamp(1000),
+			'getObjectType' => 'notification',
+			'getObjectId' => '1337',
+			'getSubject' => 'subject',
+			'getSubjectParameters' => ['a' => 'Ünïcode 🎉'],
+			'getMessage' => 'message',
+			'getMessageParameters' => ['commentId' => 1],
+			'getActions' => [
+				[
+					'getLabel' => 'action_label',
+					'getLink' => 'https://example.tld/action',
+					'getRequestType' => 'GET',
+					'isPrimary' => false,
+				]
+			],
+		];
+		$users = array_map(strval(...), range(1000, 1200));
+
+		// Same second, but another message
+		$this->handler->addForUsers($this->getNotification(['getMessageParameters' => ['commentId' => 2]] + $values), $users, []);
+		$ids = $this->handler->addForUsers($this->getNotification($values), $users, ['1000', '1080', '1200']);
+		$this->handler->addForUsers($this->getNotification(['getMessageParameters' => ['commentId' => 3]] + $values), $users, []);
+
+		$this->assertSame(603, $this->handler->count($this->getNotification(['getApp' => 'testing_notifications'])));
+		$this->assertSame(['1000', '1080', '1200'], array_values($ids));
+		foreach ($ids as $id => $userId) {
+			$notification = $this->handler->getById($id, $userId);
+			$this->assertSame($userId, $notification->getUser());
+			$this->assertSame('testing_notifications', $notification->getApp());
+			$this->assertSame(1000, $notification->getDateTime()->getTimestamp());
+			$this->assertSame('notification', $notification->getObjectType());
+			$this->assertSame('1337', $notification->getObjectId());
+			$this->assertSame('subject', $notification->getSubject());
+			$this->assertSame(['a' => 'Ünïcode 🎉'], $notification->getSubjectParameters());
+			$this->assertSame('message', $notification->getMessage());
+			$this->assertSame(['commentId' => 1], $notification->getMessageParameters());
+			$this->assertSame('', $notification->getLink());
+			$this->assertSame('', $notification->getIcon());
+			$this->assertCount(1, $notification->getActions());
+		}
+	}
+
+	public function testAddForUsersFails(): void {
+		$notification = $this->getNotification([
+			'getApp' => 'testing_notifications',
+			'getDateTime' => new \DateTime(),
+			'getObjectType' => 'notification',
+			'getObjectId' => '1337',
+			'getSubject' => 'subject',
+		]);
+
+		try {
+			// The user can not be null, so the second insert fails
+			$this->handler->addForUsers($notification, [...array_map(strval(...), range(1000, 1100)), null], []);
+			$this->fail('Expected exception was not thrown');
+		} catch (Exception) {
+		}
+		$this->assertSame(0, $this->handler->count($notification));
 	}
 
 	public function testExpireOlderThan(): void {

@@ -160,18 +160,7 @@ class Push {
 
 		if (!empty($this->loadDevicesForUsers)) {
 			$this->loadDevicesForUsers = array_unique($this->loadDevicesForUsers);
-			// Add missing web push devices
-			$missingWebPushDevicesFor = array_diff($this->loadDevicesForUsers, array_keys($this->userWebPushDevices));
-			$newUserWebPushDevices = $this->getWebPushDevicesForUsers($missingWebPushDevicesFor);
-			foreach ($missingWebPushDevicesFor as $userId) {
-				$this->userWebPushDevices[$userId] = $newUserWebPushDevices[$userId] ?? [];
-			}
-			// Add missing proxy devices
-			$missingProxyDevicesFor = array_diff($this->loadDevicesForUsers, array_keys($this->userProxyDevices));
-			$newUserProxyDevices = $this->getProxyDevicesForUsers($missingProxyDevicesFor);
-			foreach ($missingProxyDevicesFor as $userId) {
-				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
-			}
+			$this->loadDevices($this->loadDevicesForUsers);
 			$this->loadEnabledStates(array_filter(
 				$this->loadDevicesForUsers,
 				fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
@@ -215,6 +204,46 @@ class Push {
 		$this->deferPayloads = false;
 		$this->wpClient->flush(fn ($r) => $this->webPushCallback($r));
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadDevices(array $userIds): void {
+		$missingWebPushDevicesFor = array_diff($userIds, array_keys($this->userWebPushDevices));
+		if (!empty($missingWebPushDevicesFor)) {
+			$newUserWebPushDevices = $this->getWebPushDevicesForUsers($missingWebPushDevicesFor);
+			foreach ($missingWebPushDevicesFor as $userId) {
+				$this->userWebPushDevices[$userId] = $newUserWebPushDevices[$userId] ?? [];
+			}
+		}
+
+		$missingProxyDevicesFor = array_diff($userIds, array_keys($this->userProxyDevices));
+		if (!empty($missingProxyDevicesFor)) {
+			$newUserProxyDevices = $this->getProxyDevicesForUsers($missingProxyDevicesFor);
+			foreach ($missingProxyDevicesFor as $userId) {
+				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
+			}
+		}
+	}
+
+	/**
+	 * @param list<string> $userIds
+	 * @return list<string>
+	 */
+	public function filterUsersWithDevices(array $userIds): array {
+		if (!$this->config->getSystemValueBool('has_internet_connection', true)) {
+			return [];
+		}
+
+		foreach (array_chunk($userIds, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$this->loadDevices($chunk);
+		}
+
+		return array_values(array_filter(
+			$userIds,
+			fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+		));
 	}
 
 	/**
