@@ -20,12 +20,18 @@ use OCP\Config\ValueType;
 use OCP\Defaults;
 use OCP\IConfig;
 use OCP\IDateTimeFormatter;
+use OCP\IDBConnection;
+use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
+use OCP\Notification\INotification;
+use OCP\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
@@ -65,7 +71,11 @@ class MailNotificationsTest extends TestCase {
 		$this->timeFactory = $this->createMock(ITimeFactory::class);
 		$this->settingsMapper = $this->createMock(SettingsMapper::class);
 
-		$this->mailNotifications = new MailNotifications(
+		$this->mailNotifications = $this->getMailNotifications($this->settingsMapper);
+	}
+
+	private function getMailNotifications(SettingsMapper $settingsMapper): MailNotifications {
+		return new MailNotifications(
 			$this->systemConfig,
 			$this->userConfig,
 			$this->appConfig,
@@ -79,7 +89,7 @@ class MailNotificationsTest extends TestCase {
 			$this->l10nFactory,
 			$this->dateFormatter,
 			$this->timeFactory,
-			$this->settingsMapper,
+			$settingsMapper,
 		);
 	}
 
@@ -112,7 +122,7 @@ class MailNotificationsTest extends TestCase {
 		}
 
 		$this->settingsMapper->method('getUsersByNextSendTime')
-			->with(MailNotifications::BATCH_SIZE_WEB)
+			->with(MailNotifications::BATCH_SIZE_WEB, $sendTime)
 			->willReturn(array_values($userSettings));
 
 		$this->userConfig->method('getValuesByUsers')
@@ -205,5 +215,69 @@ class MailNotificationsTest extends TestCase {
 		$this->mailNotifications->sendEmails(MailNotifications::BATCH_SIZE_WEB, 2000);
 
 		$this->assertSame(0, $settings->getNextSendTime());
+	}
+
+	#[Group(name: 'DB')]
+	public function testSendEmailsWhenUserBecomesDueBetweenRuns(): void {
+		$batchTime = 3600;
+		$firstRun = 1000000;
+		$notified = $firstRun + 1200;
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getEMailAddress')->willReturn('user1@example.tld');
+		$this->userManager->method('get')->willReturn($user);
+		$this->userConfig->method('getValuesByUsers')->willReturn([]);
+		$this->appConfig->method('getAppValueInt')->willReturn(Settings::EMAIL_SEND_DAILY);
+		$this->systemConfig->method('getSystemValueString')->willReturn('en');
+		$this->l10nFactory->method('get')->willReturn($this->createMock(IL10N::class));
+		$this->dateFormatter->method('formatDateTimeRelativeDay')->willReturn('today');
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getDateTime')->willReturn(new \DateTime('@' . $notified));
+		$this->manager->method('prepare')->willReturn($notification);
+
+		$now = $firstRun;
+		$this->timeFactory->method('getTime')->willReturnCallback(static function () use (&$now): int {
+			return $now;
+		});
+		$checked = [];
+		$this->handler->method('getAfterId')
+			->willReturnCallback(static function (int $lastSendId) use (&$now, &$checked, $notified, $notification): array {
+				$checked[] = $now;
+				return $now >= $notified && $lastSendId < 23 ? [23 => $notification] : [];
+			});
+		$sent = [];
+		$this->mailer->method('send')->willReturnCallback(static function () use (&$now, &$sent): array {
+			$sent[] = $now;
+			return [];
+		});
+
+		$db = Server::get(IDBConnection::class);
+		$db->beginTransaction();
+		try {
+			$db->getQueryBuilder()->delete('notifications_settings')->executeStatement();
+			$settingsMapper = new SettingsMapper($db, $this->appConfig);
+			$settings = new Settings();
+			$settings->setUserId('user1');
+			$settings->setBatchTime($batchTime);
+			$settings->setLastSendId(0);
+			$settings->setNextSendTime(1);
+			$settingsMapper->insert($settings);
+
+			$mailNotifications = $this->getMailNotifications($settingsMapper);
+			for (; $now <= $firstRun + 3 * $batchTime; $now += 300) {
+				$mailNotifications->sendEmails(MailNotifications::BATCH_SIZE_CLI, $now);
+			}
+		} finally {
+			$db->rollBack();
+		}
+
+		$this->assertSame([$notified + $batchTime], $sent);
+		$this->assertSame([
+			$firstRun,
+			$firstRun + $batchTime,
+			$notified + $batchTime,
+			$notified + 2 * $batchTime,
+		], $checked);
 	}
 }

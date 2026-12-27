@@ -89,16 +89,38 @@ class SettingsMapper extends QBMapper {
 	}
 
 	/**
+	 * Have the background job check all users of the default batch setting on
+	 * its next run, because the default changed and they might be due earlier.
+	 *
+	 * @throws DBException
+	 */
+	public function resetNextSendTimeOfDefaultUsers(): void {
+		$query = $this->db->getQueryBuilder();
+
+		$query->update($this->getTableName())
+			->set('next_send_time', $query->createNamedParameter(1, IQueryBuilder::PARAM_INT))
+			->where($query->expr()->eq('batch_time', $query->createNamedParameter(Settings::EMAIL_SEND_DEFAULT, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->gt('next_send_time', $query->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+
+		$query->executeStatement();
+	}
+
+	/**
+	 * Users whose next send time is reached, the longest waiting ones first.
+	 * Users with a next send time of 0 don't get any mails.
+	 *
 	 * @param int $limit
+	 * @param int $sendTime
 	 * @return Settings[]
 	 * @throws DBException
 	 */
-	public function getUsersByNextSendTime(int $limit): array {
+	public function getUsersByNextSendTime(int $limit, int $sendTime): array {
 		$query = $this->db->getQueryBuilder();
 
 		$query->select('*')
 			->from($this->getTableName())
-			->where($query->expr()->gt('next_send_time', $query->createNamedParameter(0)))
+			->where($query->expr()->gt('next_send_time', $query->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->lte('next_send_time', $query->createNamedParameter($sendTime, IQueryBuilder::PARAM_INT)))
 			->orderBy('next_send_time', 'ASC')
 			->setMaxResults($limit);
 
