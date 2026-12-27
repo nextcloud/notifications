@@ -1536,6 +1536,14 @@
                         }
                     },
                     {
+                        "name": "if-none-match",
+                        "in": "header",
+                        "description": "ETag of the last response, to only receive the notifications when they changed",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "OCS-APIRequest",
                         "in": "header",
                         "description": "Required to be true for the API request to pass",
@@ -1596,6 +1604,9 @@
                                 }
                             }
                         }
+                    },
+                    "304": {
+                        "description": "Notifications did not change since the given ETag"
                     },
                     "401": {
                         "description": "Current user is not logged in",

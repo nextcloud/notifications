@@ -274,6 +274,29 @@ class HandlerTest extends TestCase {
 		$this->assertCount(1, $this->handler->get($byOtherType), 'Wrong notification count when filtering by another object type');
 	}
 
+	public function testGetIds(): void {
+		$add = fn (string $user, string $objectId): int => $this->handler->add($this->getNotification([
+			'getApp' => 'testing_notifications',
+			'getUser' => $user,
+			'getDateTime' => new \DateTime(),
+			'getObjectType' => 'notification',
+			'getObjectId' => $objectId,
+			'getSubject' => 'subject',
+		]));
+		$first = $add('test_user1', '1');
+		$second = $add('test_user1', '2');
+		$add('test_user2', '1');
+		$third = $add('test_user1', '1');
+
+		$filter = ['getApp' => 'testing_notifications', 'getUser' => 'test_user1'];
+		$this->assertSame([$third, $second, $first], $this->handler->getIds($this->getNotification($filter)));
+		$this->assertSame([$third, $second], $this->handler->getIds($this->getNotification($filter), 2));
+
+		$filter += ['getObjectType' => 'notification', 'getObjectId' => '1'];
+		$this->assertSame([$third, $first], $this->handler->getIds($this->getNotification($filter)));
+		$this->assertSame([], $this->handler->getIds($this->getNotification(['getObjectId' => '3'] + $filter)));
+	}
+
 	public function testExpireOlderThan(): void {
 		$now = time();
 

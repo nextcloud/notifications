@@ -17,6 +17,8 @@ use OCA\Notifications\Service\ClientService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -27,6 +29,7 @@ use OCP\Notification\INotification;
 use OCP\UserStatus\IManager as IUserStatusManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LoggerInterface;
 use Test\TestCase;
 
 class EndpointControllerTest extends TestCase {
@@ -40,6 +43,9 @@ class EndpointControllerTest extends TestCase {
 	protected ITimeFactory&MockObject $timeFactory;
 	protected ClientService&MockObject $clientService;
 	protected Push&MockObject $push;
+	protected ICache&MockObject $preparedCache;
+	protected ICacheFactory&MockObject $cacheFactory;
+	protected LoggerInterface&MockObject $logger;
 	protected EndpointController $controller;
 
 	protected function setUp(): void {
@@ -55,6 +61,11 @@ class EndpointControllerTest extends TestCase {
 		$this->timeFactory = $this->createMock(ITimeFactory::class);
 		$this->clientService = $this->createMock(ClientService::class);
 		$this->push = $this->createMock(Push::class);
+		$this->preparedCache = $this->createMock(ICache::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->cacheFactory->method('createDistributed')
+			->willReturn($this->preparedCache);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->session->expects($this->any())
 			->method('getUser')
@@ -78,6 +89,8 @@ class EndpointControllerTest extends TestCase {
 				$this->userStatusManager,
 				$this->clientService,
 				$this->push,
+				$this->cacheFactory,
+				$this->logger,
 			);
 		}
 
@@ -93,6 +106,8 @@ class EndpointControllerTest extends TestCase {
 				$this->userStatusManager,
 				$this->clientService,
 				$this->push,
+				$this->cacheFactory,
+				$this->logger,
 			])
 			->onlyMethods($methods)
 			->getMock();
@@ -252,6 +267,101 @@ class EndpointControllerTest extends TestCase {
 		$this->assertArrayHasKey('ETag', $headers);
 		$this->assertSame($expectedETag, $headers['ETag']);
 		$this->assertSame($expectedData, $response->getData());
+	}
+
+	public static function dataListNotificationsETag(): array {
+		return [
+			'unchanged' => ['v2', '/ocs/v2.php', [3, 1], true, true],
+			'unchanged but not prepared recently' => ['v2', '/ocs/v2.php', [3, 1], null, false],
+			'unchanged but the cache is not reachable' => ['v2', '/ocs/v2.php', [3, 1], false, false],
+			'added' => ['v2', '/ocs/v2.php', [3], true, false],
+			'deleted' => ['v2', '/ocs/v2.php', [3, 2, 1], true, false],
+			'API v1 has no ETag' => ['v1', '/ocs/v2.php', [3, 1], true, false],
+			'OCS v1 has no status code 304' => ['v2', '/ocs/v1.php', [3, 1], true, false],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataListNotificationsETag')]
+	public function testListNotificationsETag(string $apiVersion, string $scriptName, array $knownIds, ?bool $prepared, bool $notModified): void {
+		$controller = $this->getController(['notificationToArray']);
+		$controller->method('notificationToArray')
+			->willReturn(['$notification']);
+
+		$knownETag = md5(json_encode($knownIds));
+		$this->request->method('getHeader')
+			->with('if-none-match')
+			->willReturn('"' . $knownETag . '"');
+		$this->request->method('getScriptName')
+			->willReturn($scriptName);
+
+		$eTag = md5(json_encode([3, 1]));
+		$this->preparedCache->method('get')
+			->willReturnMap([[$knownETag, $prepared]]);
+		$this->preparedCache->expects($notModified || $apiVersion === 'v1' ? $this->never() : $this->once())
+			->method('set')
+			->with($eTag, true, 300);
+
+		$filter = $this->createMock(INotification::class);
+		$this->manager->method('hasNotifiers')
+			->willReturn(true);
+		$this->manager->method('createNotification')
+			->willReturn($filter);
+		$this->manager->expects($notModified ? $this->never() : $this->exactly(2))
+			->method('prepare')
+			->willReturnArgument(0);
+
+		$canBeNotModified = $prepared === true && $apiVersion !== 'v1' && $scriptName === '/ocs/v2.php';
+		$this->handler->expects($canBeNotModified ? $this->once() : $this->never())
+			->method('getIds')
+			->with($filter)
+			->willReturn([3, 1]);
+		$this->handler->expects($notModified ? $this->never() : $this->once())
+			->method('get')
+			->with($filter)
+			->willReturn([3 => $filter, 1 => $filter]);
+
+		$response = $controller->listNotifications($apiVersion);
+		if ($notModified) {
+			$this->assertSame(Http::STATUS_NOT_MODIFIED, $response->getStatus());
+			$this->assertNull($response->getData());
+		} else {
+			$this->assertSame(Http::STATUS_OK, $response->getStatus());
+			$this->assertSame([['$notification'], ['$notification']], $response->getData());
+		}
+
+		$headers = $response->getHeaders();
+		$this->assertSame('online', $headers['X-Nextcloud-User-Status']);
+		if ($apiVersion === 'v1') {
+			$this->assertArrayNotHasKey('ETag', $headers);
+		} else {
+			$this->assertSame('"' . $eTag . '"', $headers['ETag']);
+		}
+	}
+
+	public function testListNotificationsCacheFull(): void {
+		$controller = $this->getController(['notificationToArray']);
+		$controller->method('notificationToArray')
+			->willReturn(['$notification']);
+
+		$filter = $this->createMock(INotification::class);
+		$this->manager->method('hasNotifiers')
+			->willReturn(true);
+		$this->manager->method('createNotification')
+			->willReturn($filter);
+		$this->manager->method('prepare')
+			->willReturnArgument(0);
+		$this->handler->method('get')
+			->willReturn([3 => $filter]);
+
+		$this->preparedCache->method('set')
+			->willThrowException(new \RuntimeException('OOM command not allowed'));
+		$this->logger->expects($this->once())
+			->method('warning');
+
+		$response = $controller->listNotifications('v2');
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['$notification']], $response->getData());
+		$this->assertSame('"' . md5(json_encode([3])) . '"', $response->getHeaders()['ETag']);
 	}
 
 	public static function dataListNotificationsNoNotifiers(): array {
