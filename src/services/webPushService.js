@@ -59,17 +59,31 @@ function listenForPush(registration, onActivated, onPush) {
 }
 
 /**
+ * Whether the browser rejects push subscriptions with `userVisibleOnly: false`.
+ * Asking first avoids a failed subscribe(), which Chrome logs as an error.
+ *
+ * @param {ServiceWorkerRegistration} registration current SW registration
+ * @return {Promise<boolean>}
+ */
+function requiresUserVisibleOnly(registration) {
+	return Promise.resolve()
+		.then(() => registration.pushManager.permissionState({ userVisibleOnly: false }))
+		.then(() => false)
+		.catch((er) => er.name === 'NotSupportedError')
+}
+
+/**
  *
  * @param {ServiceWorkerRegistration} registration current SW registration
  */
 function registerPush(registration) {
 	return axios.get(generateOcsUrl('apps/notifications/api/v2/webpush/vapid'))
 		.then((response) => response.data.ocs.data.vapid)
-		.then((vapid) => {
+		.then(async (vapid) => {
 			console.log('Server vapid key=' + vapid)
 			const options = {
 				applicationServerKey: vapid,
-				userVisibleOnly: false,
+				userVisibleOnly: await requiresUserVisibleOnly(registration),
 			}
 			return registration.pushManager.getSubscription().then((sub) => {
 				if (sub !== null && b64UrlEncode(sub.options.applicationServerKey) !== vapid) {

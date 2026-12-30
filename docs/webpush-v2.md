@@ -114,7 +114,7 @@ The client passes the `vapid` value as the `applicationServerKey` to the browser
 | `p256dh` key  | The subscription's uncompressed P-256 public key (RFC 8291), base64url encoded — sent as `uaPublicKey`. |
 | `auth` secret | 16-byte authentication secret (RFC 8291), base64url encoded.                                      |
 
-Some browsers (Chromium-based, and Apple following them) only permit subscriptions with `userVisibleOnly: true`. The client first tries `userVisibleOnly: false` and, on a `NotAllowedError`, retries with `userVisibleOnly: true`.
+Some browsers (Chromium-based, and Apple following them) only permit subscriptions with `userVisibleOnly: true`. The client first calls `PushManager.permissionState({ userVisibleOnly: false })`. If that is rejected with `NotSupportedError`, it subscribes with `userVisibleOnly: true`, otherwise with `userVisibleOnly: false`. Should a silent subscription still fail with a `NotAllowedError`, it retries with `userVisibleOnly: true`.
 
 ### 3. Register the subscription at the server
 
