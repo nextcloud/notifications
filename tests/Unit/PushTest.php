@@ -433,6 +433,58 @@ class PushTest extends TestCase {
 		$this->assertSame([1, 2, 3], $pushed);
 	}
 
+	public function testFlushPayloadsContinuesAfterFailedLookup(): void {
+		$push = $this->getPushForFlush();
+		$this->userStatusManager->method('getUserStatuses')
+			->willReturnCallback(function (array $userIds): array {
+				if (in_array('user2', $userIds, true)) {
+					throw new DBException('Can not be loaded');
+				}
+				return [];
+			});
+
+		$pushed = [];
+		$push->method('proxyPushToDevice')
+			->willReturnCallback(function (int $id) use (&$pushed): void {
+				$pushed[] = $id;
+			});
+
+		foreach ([1, 4] as $firstId) {
+			$push->deferPayloads();
+			foreach (['user1', 'user2', 'user3'] as $i => $userId) {
+				$push->pushToDevice($firstId + $i, $this->getParsedNotification($userId));
+			}
+			$push->flushPayloads();
+			$this->assertFalse($push->isDeferring());
+		}
+
+		$this->assertSame([1, 3, 4, 6], $pushed);
+	}
+
+	public function testFlushPayloadsLoadsManyUsersInChunks(): void {
+		$push = $this->getPushForFlush();
+		$loaded = [];
+		$this->userStatusManager->method('getUserStatuses')
+			->willReturnCallback(function (array $userIds) use (&$loaded): array {
+				$loaded[] = count($userIds);
+				return [];
+			});
+		$push->expects($this->exactly(2))
+			->method('getWebPushDevicesForUsers');
+		$push->expects($this->exactly(2))
+			->method('getProxyDevicesForUsers');
+		$push->expects($this->exactly(1001))
+			->method('proxyPushToDevice');
+
+		$push->deferPayloads();
+		for ($i = 1; $i <= 1001; $i++) {
+			$push->pushToDevice($i, $this->getParsedNotification('user' . $i));
+		}
+		$push->flushPayloads();
+
+		$this->assertSame([1000, 1], $loaded);
+	}
+
 	public function testFilterUsersWithDevices(): void {
 		$push = $this->getPush(['getWebPushDevicesForUsers', 'getProxyDevicesForUsers']);
 		$this->config->method('getSystemValueBool')

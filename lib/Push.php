@@ -176,25 +176,7 @@ class Push {
 		$this->deferPreparing = false;
 
 		try {
-			if (!empty($this->loadDevicesForUsers)) {
-				$this->loadDevicesForUsers = array_unique($this->loadDevicesForUsers);
-				$this->loadDevices($this->loadDevicesForUsers);
-				$this->loadEnabledStates(array_filter(
-					$this->loadDevicesForUsers,
-					fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
-				));
-				$this->loadDevicesForUsers = [];
-			}
-
-			if (!empty($this->loadStatusForUsers)) {
-				$this->loadStatusForUsers = array_unique($this->loadStatusForUsers);
-				$missingStatusFor = array_diff($this->loadStatusForUsers, array_keys($this->userStatuses));
-				$newUserStatuses = $this->userStatusManager->getUserStatuses($missingStatusFor);
-				foreach ($missingStatusFor as $userId) {
-					$this->userStatuses[$userId] = $newUserStatuses[$userId] ?? null;
-				}
-				$this->loadStatusForUsers = [];
-			}
+			$this->logFailure($this->loadUserData(...));
 
 			foreach ($this->notificationsToPush as $id => $notification) {
 				$this->logFailure(fn () => $this->pushToDevice($id, $notification));
@@ -236,22 +218,52 @@ class Push {
 	}
 
 	/**
+	 * Load everything about the users of the collected pushes that is needed to send them
+	 */
+	protected function loadUserData(): void {
+		$loadDevicesFor = array_unique($this->loadDevicesForUsers);
+		$loadStatusFor = array_unique($this->loadStatusForUsers);
+		$this->loadDevicesForUsers = [];
+		$this->loadStatusForUsers = [];
+
+		$this->loadDevices($loadDevicesFor);
+		$this->loadEnabledStates(array_filter(
+			$loadDevicesFor,
+			fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+		));
+		$this->loadStatuses($loadStatusFor);
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadStatuses(array $userIds): void {
+		$missing = array_diff($userIds, array_keys($this->userStatuses));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$statuses = $this->userStatusManager->getUserStatuses($chunk);
+			foreach ($chunk as $userId) {
+				$this->userStatuses[$userId] = $statuses[$userId] ?? null;
+			}
+		}
+	}
+
+	/**
 	 * @param string[] $userIds
 	 */
 	protected function loadDevices(array $userIds): void {
-		$missingWebPushDevicesFor = array_diff($userIds, array_keys($this->userWebPushDevices));
-		if (!empty($missingWebPushDevicesFor)) {
-			$newUserWebPushDevices = $this->getWebPushDevicesForUsers($missingWebPushDevicesFor);
-			foreach ($missingWebPushDevicesFor as $userId) {
-				$this->userWebPushDevices[$userId] = $newUserWebPushDevices[$userId] ?? [];
+		$missing = array_diff($userIds, array_keys($this->userWebPushDevices));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$devices = $this->getWebPushDevicesForUsers($chunk);
+			foreach ($chunk as $userId) {
+				$this->userWebPushDevices[$userId] = $devices[$userId] ?? [];
 			}
 		}
 
-		$missingProxyDevicesFor = array_diff($userIds, array_keys($this->userProxyDevices));
-		if (!empty($missingProxyDevicesFor)) {
-			$newUserProxyDevices = $this->getProxyDevicesForUsers($missingProxyDevicesFor);
-			foreach ($missingProxyDevicesFor as $userId) {
-				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
+		$missing = array_diff($userIds, array_keys($this->userProxyDevices));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$devices = $this->getProxyDevicesForUsers($chunk);
+			foreach ($chunk as $userId) {
+				$this->userProxyDevices[$userId] = $devices[$userId] ?? [];
 			}
 		}
 	}
@@ -265,9 +277,7 @@ class Push {
 			return [];
 		}
 
-		foreach (array_chunk($userIds, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
-			$this->loadDevices($chunk);
-		}
+		$this->loadDevices($userIds);
 
 		return array_values(array_filter(
 			$userIds,
