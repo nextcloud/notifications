@@ -263,9 +263,10 @@ class Push {
 
 		$talkDevices = array_filter($devices, static fn ($device) => $device['apptype'] === 'talk');
 		$photosDevices = array_filter($devices, static fn ($device) => $device['apptype'] === 'photos');
-		$otherDevices = array_filter($devices, static fn ($device) => !\in_array($device['apptype'], ['talk', 'photos'], true));
+		$socialDevices = array_filter($devices, static fn ($device) => $device['apptype'] === 'social');
+		$otherDevices = array_filter($devices, static fn ($device) => !\in_array($device['apptype'], ['talk', 'photos', 'social'], true));
 
-		$this->printInfo('Identified ' . count($talkDevices) . ' Talk devices, ' . count($photosDevices) . ' Photos devices and ' . count($otherDevices) . ' others.');
+		$this->printInfo('Identified ' . count($talkDevices) . ' Talk devices, ' . count($photosDevices) . ' Photos devices, ' . count($socialDevices) . ' Social devices and ' . count($otherDevices) . ' others.');
 
 		if ($isTalkNotification) {
 			// If you don't have a talk device, we fall back to the files app.
@@ -273,6 +274,9 @@ class Push {
 		} elseif ($app === 'photos') {
 			// The files app keeps receiving them, the Photos app is an addition
 			$devices = array_merge($photosDevices, $otherDevices);
+		} elseif ($app === 'social') {
+			// The same for the Aloha Social apps
+			$devices = array_merge($socialDevices, $otherDevices);
 		} else {
 			// We only send file notifications to the files app.
 			// If you don't have such a device, we don't fall back
