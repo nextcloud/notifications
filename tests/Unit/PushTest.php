@@ -1156,6 +1156,33 @@ sd7MhWnjKf7EX9GJD0VhLabFY/KrloJkyL7gOY21xFvmnNqwvH60eOxbVPzlYjaN
 		$push->pushToDevice(200718, $notification);
 	}
 
+	public static function dataFilterProxyDeviceList(): array {
+		return [
+			'photos devices only get photos notifications' => [['photos'], 'files_sharing', []],
+			'photos devices get photos notifications' => [['photos'], 'photos', ['photos']],
+			'photos devices are no fallback for Talk' => [['photos'], 'spreed', []],
+			'Talk falls back to the files app only' => [['photos', 'nextcloud', 'unknown'], 'spreed', ['nextcloud', 'unknown']],
+			'Talk notifications only go to Talk' => [['photos', 'nextcloud', 'talk'], 'spreed', ['talk']],
+			'photos notifications still go to the files app' => [['nextcloud', 'talk', 'unknown'], 'photos', ['nextcloud', 'unknown']],
+			'photos notifications go to photos and the files app' => [['nextcloud', 'photos', 'talk'], 'photos', ['photos', 'nextcloud']],
+			'other notifications skip photos and Talk' => [['nextcloud', 'photos', 'talk', 'unknown'], 'files_sharing', ['nextcloud', 'unknown']],
+		];
+	}
+
+	/**
+	 * @param list<string> $deviceTypes
+	 * @param list<string> $expected
+	 */
+	#[DataProvider(methodName: 'dataFilterProxyDeviceList')]
+	public function testFilterProxyDeviceList(array $deviceTypes, string $app, array $expected): void {
+		$push = $this->getPush(['filterByTokenAge']);
+		$push->method('filterByTokenAge')
+			->willReturnArgument(0);
+
+		$devices = array_map(static fn (string $type): array => ['apptype' => $type], $deviceTypes);
+		$this->assertSame($expected, array_column($push->filterProxyDeviceList($devices, $app), 'apptype'));
+	}
+
 	public function testWebPushToDeviceNoDevices(): void {
 		$push = $this->getPush(['getWebPushDevicesForUser']);
 

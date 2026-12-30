@@ -37,6 +37,9 @@ use OCP\Security\IRemoteHostValidator;
 #[OpenAPI(scope: 'push')]
 #[TokenScope(scope: TokenScopes::NOTIFICATIONS_READ)]
 class PushController extends OCSController {
+	/** The native Nextcloud Photos apps, e.g. "Mozilla/5.0 (iOS) Nextcloud-Photos/1.0" */
+	protected const USER_AGENT_PHOTOS = '/^Mozilla\/5\.0 \([A-Za-z ]+\) Nextcloud\-Photos\/([^ ]*).*$/';
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -138,6 +141,8 @@ class PushController extends OCSController {
 			IRequest::USER_AGENT_CLIENT_IOS,
 		])) {
 			$appType = 'nextcloud';
+		} elseif ($this->request->isUserAgent([self::USER_AGENT_PHOTOS])) {
+			$appType = 'photos';
 		}
 
 		$created = $this->savePushToken($user, $token, $deviceIdentifier, $devicePublicKey, $pushTokenHash, $proxyServer, $appType);

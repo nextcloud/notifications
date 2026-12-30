@@ -144,6 +144,18 @@ In case of `400` the following `message` can appear in the body:
 
 
 
+### Notifications per app
+
+The server recognises the app by the user agent of this request, and picks the devices for each notification accordingly:
+
+| App                  | User agent                                      | Receives                                                                                 |
+|----------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|
+| Nextcloud Talk       | `Mozilla/5.0 ({{platform}}) Nextcloud-Talk v…`  | Notifications of Talk only                                                               |
+| Nextcloud Photos     | `Mozilla/5.0 ({{platform}}) Nextcloud-Photos/…` | Notifications of the `photos` app only                                                   |
+| Files and other apps | any other                                       | All notifications except the ones of Talk. If the user has no Talk device, those as well |
+
+Requests to delete all notifications are sent to every device.
+
 ## Unsubscribing at the Nextcloud server
 
 When an account is removed from a device, the device should unregister on the server. Otherwise the server sends unnecessary push notifications and might be blocked because of spam.
