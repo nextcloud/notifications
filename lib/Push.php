@@ -23,6 +23,7 @@ use OCP\Authentication\Exceptions\InvalidTokenException;
 use OCP\Authentication\Token\IToken;
 use OCP\Config\IUserConfig;
 use OCP\Config\ValueType;
+use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -150,60 +151,88 @@ class Push {
 		return $this->deferPayloads;
 	}
 
+	/**
+	 * Collect all pushes until flushPayloads() is called
+	 *
+	 * Does nothing when pushes are already deferred or are being flushed.
+	 */
 	public function deferPayloads(): void {
+		if ($this->deferPayloads) {
+			return;
+		}
+
 		$this->deferPreparing = true;
 		$this->deferPayloads = true;
 	}
 
+	/**
+	 * Send all collected pushes
+	 *
+	 * A push that can not be prepared is logged and dropped.
+	 *
+	 * @throws DBException When the database fails inside a transaction, the pushes that are not prepared yet are dropped
+	 */
 	public function flushPayloads(): void {
 		$this->deferPreparing = false;
 
-		if (!empty($this->loadDevicesForUsers)) {
-			$this->loadDevicesForUsers = array_unique($this->loadDevicesForUsers);
-			$this->loadDevices($this->loadDevicesForUsers);
-			$this->loadEnabledStates(array_filter(
-				$this->loadDevicesForUsers,
-				fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
-			));
-			$this->loadDevicesForUsers = [];
-		}
-
-		if (!empty($this->loadStatusForUsers)) {
-			$this->loadStatusForUsers = array_unique($this->loadStatusForUsers);
-			$missingStatusFor = array_diff($this->loadStatusForUsers, array_keys($this->userStatuses));
-			$newUserStatuses = $this->userStatusManager->getUserStatuses($missingStatusFor);
-			foreach ($missingStatusFor as $userId) {
-				$this->userStatuses[$userId] = $newUserStatuses[$userId] ?? null;
+		try {
+			if (!empty($this->loadDevicesForUsers)) {
+				$this->loadDevicesForUsers = array_unique($this->loadDevicesForUsers);
+				$this->loadDevices($this->loadDevicesForUsers);
+				$this->loadEnabledStates(array_filter(
+					$this->loadDevicesForUsers,
+					fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+				));
+				$this->loadDevicesForUsers = [];
 			}
-			$this->loadStatusForUsers = [];
-		}
 
-		if (!empty($this->notificationsToPush)) {
+			if (!empty($this->loadStatusForUsers)) {
+				$this->loadStatusForUsers = array_unique($this->loadStatusForUsers);
+				$missingStatusFor = array_diff($this->loadStatusForUsers, array_keys($this->userStatuses));
+				$newUserStatuses = $this->userStatusManager->getUserStatuses($missingStatusFor);
+				foreach ($missingStatusFor as $userId) {
+					$this->userStatuses[$userId] = $newUserStatuses[$userId] ?? null;
+				}
+				$this->loadStatusForUsers = [];
+			}
+
 			foreach ($this->notificationsToPush as $id => $notification) {
-				$this->pushToDevice($id, $notification);
+				$this->logFailure(fn () => $this->pushToDevice($id, $notification));
 			}
-			$this->notificationsToPush = [];
-		}
 
-		if (!empty($this->deleteAllsToPush)) {
 			foreach ($this->deleteAllsToPush as $userId => $bool) {
-				$this->pushDeleteToDevice((string)$userId, null);
+				$this->logFailure(fn () => $this->pushDeleteToDevice((string)$userId, null));
 			}
-			$this->deleteAllsToPush = [];
-		}
 
-		if (!empty($this->deletesToPush)) {
 			foreach ($this->deletesToPush as $userId => $data) {
 				foreach ($data as $app => $notificationIds) {
-					$this->pushDeleteToDevice((string)$userId, $notificationIds, $app);
+					$this->logFailure(fn () => $this->pushDeleteToDevice((string)$userId, $notificationIds, $app));
 				}
 			}
+		} finally {
+			$this->notificationsToPush = [];
+			$this->deleteAllsToPush = [];
 			$this->deletesToPush = [];
+			$this->deferPayloads = false;
 		}
 
-		$this->deferPayloads = false;
 		$this->wpClient->flush(fn ($r) => $this->webPushCallback($r));
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param \Closure(): void $push
+	 * @throws DBException When the database fails inside a transaction, as the transaction may be lost
+	 */
+	protected function logFailure(\Closure $push): void {
+		try {
+			$push();
+		} catch (\Throwable $e) {
+			if ($e instanceof DBException && $this->db->inTransaction()) {
+				throw $e;
+			}
+			$this->log->error('Error while preparing push notification: ' . $e->getMessage(), ['exception' => $e]);
+		}
 	}
 
 	/**
