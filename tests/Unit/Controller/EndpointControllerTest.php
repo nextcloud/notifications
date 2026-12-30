@@ -312,8 +312,8 @@ class EndpointControllerTest extends TestCase {
 
 		$canBeNotModified = $prepared === true && $apiVersion !== 'v1' && $scriptName === '/ocs/v2.php';
 		$this->handler->expects($canBeNotModified ? $this->once() : $this->never())
-			->method('getIds')
-			->with($filter)
+			->method('getLatestIds')
+			->with('username')
 			->willReturn([3, 1]);
 		$this->handler->expects($notModified ? $this->never() : $this->once())
 			->method('get')
@@ -362,6 +362,41 @@ class EndpointControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame([['$notification']], $response->getData());
 		$this->assertSame('"' . md5(json_encode([3])) . '"', $response->getHeaders()['ETag']);
+	}
+
+	public static function dataListNotificationsETagFilter(): array {
+		return [
+			['spreed', ''],
+			['', 'reminder'],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataListNotificationsETagFilter')]
+	public function testListNotificationsETagFilter(string $app, string $objectType): void {
+		$controller = $this->getController();
+
+		$this->request->method('getHeader')
+			->willReturn('"' . md5(json_encode([3])) . '"');
+		$this->request->method('getScriptName')
+			->willReturn('/ocs/v2.php');
+		$this->preparedCache->method('get')
+			->willReturn(true);
+
+		$filter = $this->createMock(INotification::class);
+		$this->manager->method('hasNotifiers')
+			->willReturn(true);
+		$this->manager->method('createNotification')
+			->willReturn($filter);
+
+		$this->handler->expects($this->never())
+			->method('getLatestIds');
+		$this->handler->expects($this->once())
+			->method('getIds')
+			->with($filter)
+			->willReturn([3]);
+
+		$response = $controller->listNotifications('v2', $app, $objectType);
+		$this->assertSame(Http::STATUS_NOT_MODIFIED, $response->getStatus());
 	}
 
 	public static function dataListNotificationsNoNotifiers(): array {

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace OCA\Notifications;
 
 use OCA\Notifications\Exceptions\NotificationNotFoundException;
+use OCA\Notifications\Service\LatestIdsCache;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Notification\IAction;
@@ -23,6 +24,7 @@ class Handler {
 	public function __construct(
 		protected IDBConnection $connection,
 		protected IManager $manager,
+		protected LatestIdsCache $latestIdsCache,
 	) {
 	}
 
@@ -34,8 +36,10 @@ class Handler {
 		$sql->insert('notifications');
 		$this->sqlInsert($sql, $notification);
 		$sql->executeStatement();
+		$id = $sql->getLastInsertId();
+		$this->latestIdsCache->invalidate([$notification->getUser()]);
 
-		return $sql->getLastInsertId();
+		return $id;
 	}
 
 	/**
@@ -108,6 +112,7 @@ class Handler {
 			throw $e;
 		}
 		$this->connection->commit();
+		$this->latestIdsCache->invalidate(array_map(strval(...), array_keys($deleted)));
 
 		return $deleted;
 	}
@@ -141,7 +146,10 @@ class Handler {
 		$sql->delete('notifications')
 			->where($sql->expr()->eq('notification_id', $sql->createNamedParameter($id)))
 			->andWhere($sql->expr()->eq('user', $sql->createNamedParameter($user)));
-		return (bool)$sql->executeStatement();
+		$deleted = (bool)$sql->executeStatement();
+		$this->latestIdsCache->invalidate([$user]);
+
+		return $deleted;
 	}
 
 	/**
@@ -149,7 +157,7 @@ class Handler {
 	 *
 	 * @param int[] $ids
 	 */
-	public function deleteIds(array $ids): void {
+	protected function deleteIds(array $ids): void {
 		$sql = $this->connection->getQueryBuilder();
 		$sql->delete('notifications')
 			->where($sql->expr()->in('notification_id', $sql->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
@@ -186,6 +194,7 @@ class Handler {
 
 			$deleteQuery->setParameter('ids', $ids, IQueryBuilder::PARAM_INT_ARRAY);
 			$deleteQuery->executeStatement();
+			$this->latestIdsCache->invalidateAll();
 
 			if (count($ids) < $batchSize) {
 				return;
@@ -316,6 +325,18 @@ class Handler {
 		$result->closeCursor();
 
 		return $ids;
+	}
+
+	/**
+	 * Return the ids of the latest notifications of the user, newest first
+	 *
+	 * @return list<int>
+	 */
+	public function getLatestIds(string $userId): array {
+		return $this->latestIdsCache->get(
+			$userId,
+			fn (): array => $this->getIds($this->manager->createNotification()->setUser($userId)),
+		);
 	}
 
 	/**

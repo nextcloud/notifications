@@ -118,11 +118,15 @@ class EndpointController extends OCSController {
 
 		if ($apiVersion !== 'v1' && $this->canBeNotModified()) {
 			$knownETag = trim($this->request->getHeader('if-none-match'), ' "');
-			if ($this->preparedCache->get($knownETag) === true
-				&& hash_equals($this->generateETag($this->handler->getIds($filter)), $knownETag)) {
-				$response = new DataResponse(null, Http::STATUS_NOT_MODIFIED, $headers);
-				$response->setETag($knownETag);
-				return $response;
+			if ($this->preparedCache->get($knownETag) === true) {
+				$storedIds = $app === '' && $objectType === ''
+					? $this->handler->getLatestIds($this->getCurrentUser())
+					: $this->handler->getIds($filter);
+				if (hash_equals($this->generateETag($storedIds), $knownETag)) {
+					$response = new DataResponse(null, Http::STATUS_NOT_MODIFIED, $headers);
+					$response->setETag($knownETag);
+					return $response;
+				}
 			}
 		}
 
