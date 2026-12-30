@@ -57,6 +57,7 @@ class Capabilities implements ICapability {
 					'object-data',
 					'delete',
 					'photos',
+					'social',
 				],
 				'admin-notifications' => [
 					'ocs',

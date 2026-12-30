@@ -40,6 +40,9 @@ class PushController extends OCSController {
 	/** The native Nextcloud Photos apps, e.g. "Mozilla/5.0 (iOS) Nextcloud-Photos/1.0" */
 	protected const USER_AGENT_PHOTOS = '/^Mozilla\/5\.0 \([A-Za-z ]+\) Nextcloud\-Photos\/([^ ]*).*$/';
 
+	/** The Aloha Social apps, e.g. "AlohaSocial/1.0 (+https://github.com/AlohaSocial/Apple)" */
+	protected const USER_AGENT_SOCIAL = '/^AlohaSocial\/([^ ]*).*$/';
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -143,6 +146,8 @@ class PushController extends OCSController {
 			$appType = 'nextcloud';
 		} elseif ($this->request->isUserAgent([self::USER_AGENT_PHOTOS])) {
 			$appType = 'photos';
+		} elseif ($this->request->isUserAgent([self::USER_AGENT_SOCIAL])) {
+			$appType = 'social';
 		}
 
 		$created = $this->savePushToken($user, $token, $deviceIdentifier, $devicePublicKey, $pushTokenHash, $proxyServer, $appType);

@@ -475,11 +475,15 @@ FwIDAQAB
 		return [
 			['Mozilla/5.0 (iOS) Nextcloud-Photos/1.0', 'photos'],
 			['Mozilla/5.0 (macOS) Nextcloud-Photos/1.0.1', 'photos'],
+			['AlohaSocial/1.0 (+https://github.com/AlohaSocial/Apple)', 'social'],
+			['AlohaSocial/1.0.1', 'social'],
 			['Mozilla/5.0 (iOS) Nextcloud-iOS/7.0.0', 'nextcloud'],
 			['Mozilla/5.0 (Android) Nextcloud-android/3.30.0', 'nextcloud'],
 			['Mozilla/5.0 (iOS) Nextcloud-Talk v22.0.0', 'talk'],
 			['Mozilla/5.0 (Android) Nextcloud-Talk v22.0.0', 'talk'],
 			['Mozilla/5.0 (iOS) Nextcloud-PhotosBackup/1.0', 'unknown'],
+			['AlohaSocialBackup/1.0', 'unknown'],
+			['Something else AlohaSocial/1.0', 'unknown'],
 			['Something else Mozilla/5.0 (iOS) Nextcloud-Photos/1.0', 'unknown'],
 		];
 	}

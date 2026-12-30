@@ -74,7 +74,8 @@ In order to find out if notifications support push on the server you can run a r
             "devices",
             "object-data",
             "delete",
-            "photos"
+            "photos",
+            "social"
           ]
         }
       }
@@ -153,11 +154,12 @@ The server recognises the app by the user agent of this request, and picks the d
 |----------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|
 | Nextcloud Talk       | `Mozilla/5.0 ({{platform}}) Nextcloud-Talk v…`  | Notifications of Talk only                                                               |
 | Nextcloud Photos     | `Mozilla/5.0 ({{platform}}) Nextcloud-Photos/…` | Notifications of the `photos` app only                                                   |
+| Aloha Social         | `AlohaSocial/…`                                 | Notifications of the `social` app only                                                   |
 | Files and other apps | any other                                       | All notifications except the ones of Talk. If the user has no Talk device, those as well |
 
 Requests to delete all notifications are sent to every device.
 
-A server that knows the Photos app has the capability `notifications` > `push` > `photos`. Without it, the Photos app would receive the notifications of all apps, so it should not register there.
+A server that knows the Photos app has the capability `notifications` > `push` > `photos`. Without it, the Photos app would receive the notifications of all apps, so it should not register there. The capability `social` says the same for the Aloha Social apps.
 
 ## Unsubscribing at the Nextcloud server
 

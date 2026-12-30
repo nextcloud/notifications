@@ -1165,7 +1165,15 @@ sd7MhWnjKf7EX9GJD0VhLabFY/KrloJkyL7gOY21xFvmnNqwvH60eOxbVPzlYjaN
 			'Talk notifications only go to Talk' => [['photos', 'nextcloud', 'talk'], 'spreed', ['talk']],
 			'photos notifications still go to the files app' => [['nextcloud', 'talk', 'unknown'], 'photos', ['nextcloud', 'unknown']],
 			'photos notifications go to photos and the files app' => [['nextcloud', 'photos', 'talk'], 'photos', ['photos', 'nextcloud']],
-			'other notifications skip photos and Talk' => [['nextcloud', 'photos', 'talk', 'unknown'], 'files_sharing', ['nextcloud', 'unknown']],
+			'social devices only get social notifications' => [['social'], 'files_sharing', []],
+			'social devices get social notifications' => [['social'], 'social', ['social']],
+			'social devices get no photos notifications' => [['social', 'photos'], 'photos', ['photos']],
+			'photos devices get no social notifications' => [['social', 'photos'], 'social', ['social']],
+			'social devices are no fallback for Talk' => [['social'], 'spreed', []],
+			'Talk falls back to the files app, not to social' => [['social', 'nextcloud', 'unknown'], 'spreed', ['nextcloud', 'unknown']],
+			'social notifications still go to the files app' => [['nextcloud', 'talk', 'unknown'], 'social', ['nextcloud', 'unknown']],
+			'social notifications go to social and the files app' => [['nextcloud', 'social', 'talk'], 'social', ['social', 'nextcloud']],
+			'other notifications skip photos, social and Talk' => [['nextcloud', 'photos', 'social', 'talk', 'unknown'], 'files_sharing', ['nextcloud', 'unknown']],
 		];
 	}
 
