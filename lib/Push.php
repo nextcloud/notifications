@@ -244,7 +244,7 @@ class Push {
 
 		$devices = array_values(array_filter($devices, function ($device) use ($app) {
 			$appTypes = explode(',', (string)$device['app_types']);
-			return $device['activated'] && (\in_array($app, $appTypes)
+			return $device['activated'] && (\in_array($app, $appTypes, true)
 				|| (\in_array('all', $appTypes) && !\in_array('-' . $app, $appTypes)));
 		}));
 
@@ -508,9 +508,7 @@ class Push {
 				$payload = json_encode($this->encryptAndSign($userKey->getPrivate(), $device, $id, $notification), JSON_THROW_ON_ERROR);
 
 				$proxyServer = rtrim($device['proxyserver'], '/');
-				if (!isset($this->payloadsToSend[$proxyServer])) {
-					$this->payloadsToSend[$proxyServer] = [];
-				}
+				$this->payloadsToSend[$proxyServer] ??= [];
 				$this->payloadsToSend[$proxyServer][] = $payload;
 			} catch (\JsonException $e) {
 				$this->log->error('JSON error while encoding push notification: ' . $e->getMessage(), ['exception' => $e]);
@@ -552,12 +550,8 @@ class Push {
 				$isTalkNotification = \in_array($app, ['spreed', 'talk', 'admin_notification_talk'], true);
 				$clientGroup = $isTalkNotification ? 'talk' : $app;
 
-				if (!isset($this->deletesToPush[$userId])) {
-					$this->deletesToPush[$userId] = [];
-				}
-				if (!isset($this->deletesToPush[$userId][$clientGroup])) {
-					$this->deletesToPush[$userId][$clientGroup] = [];
-				}
+				$this->deletesToPush[$userId] ??= [];
+				$this->deletesToPush[$userId][$clientGroup] ??= [];
 
 				foreach ($notificationIds as $notificationId) {
 					$this->deletesToPush[$userId][$clientGroup][] = $notificationId;
@@ -669,9 +663,7 @@ class Push {
 			$device['token'] = (int)$device['token'];
 			try {
 				$proxyServer = rtrim((string)$device['proxyserver'], '/');
-				if (!isset($this->payloadsToSend[$proxyServer])) {
-					$this->payloadsToSend[$proxyServer] = [];
-				}
+				$this->payloadsToSend[$proxyServer] ??= [];
 
 				if ($deleteAll) {
 					$data = $this->encryptAndSignDelete($userKey->getPrivate(), $device, null);
@@ -1173,9 +1165,7 @@ class Push {
 		$devices = [];
 		$result = $query->executeQuery();
 		while ($row = $result->fetch()) {
-			if (!isset($devices[$row['uid']])) {
-				$devices[$row['uid']] = [];
-			}
+			$devices[$row['uid']] ??= [];
 			$devices[$row['uid']][] = $row;
 		}
 
@@ -1228,9 +1218,7 @@ class Push {
 		$result = $query->executeQuery();
 		while ($row = $result->fetch()) {
 			/** @psalm-var array{id: int, uid: string, token: int, endpoint: string, ua_public: string, auth: string, app_types: string, activated: bool, activation_token: string} $row */
-			if (!isset($devices[$row['uid']])) {
-				$devices[$row['uid']] = [];
-			}
+			$devices[$row['uid']] ??= [];
 			$devices[$row['uid']][] = $row;
 		}
 

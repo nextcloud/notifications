@@ -71,9 +71,7 @@ class Handler {
 		$deleted = [];
 		$notifications = [];
 		while ($row = $statement->fetch()) {
-			if (!isset($deleted[$row['user']])) {
-				$deleted[$row['user']] = [];
-			}
+			$deleted[$row['user']] ??= [];
 
 			$deleted[$row['user']][] = [
 				'id' => (int)$row['notification_id'],
@@ -177,7 +175,7 @@ class Handler {
 
 		for ($i = 0; $i < $maxBatches; $i++) {
 			$result = $selectQuery->executeQuery();
-			$ids = array_map('intval', $result->fetchAll(\PDO::FETCH_COLUMN));
+			$ids = array_map(intval(...), $result->fetchAll(\PDO::FETCH_COLUMN));
 			$result->closeCursor();
 
 			if ($ids === []) {

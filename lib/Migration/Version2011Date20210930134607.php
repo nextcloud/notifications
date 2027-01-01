@@ -11,7 +11,7 @@ namespace OCA\Notifications\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -29,23 +29,23 @@ class Version2011Date20210930134607 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('notifications_settings')) {
 			$table = $schema->createTable('notifications_settings');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('user_id', Types::STRING, [
+			$table->addColumn('user_id', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('batch_time', Types::INTEGER, [
+			$table->addColumn('batch_time', ColumnType::Integer, [
 				'default' => 0,
 				'length' => 4,
 			]);
-			$table->addColumn('last_send_id', Types::BIGINT, [
+			$table->addColumn('last_send_id', ColumnType::Bigint, [
 				'default' => 0,
 			]);
-			$table->addColumn('next_send_time', Types::INTEGER, [
+			$table->addColumn('next_send_time', ColumnType::Integer, [
 				'default' => 0,
 				'length' => 11,
 			]);

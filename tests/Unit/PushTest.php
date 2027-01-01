@@ -999,7 +999,7 @@ sd7MhWnjKf7EX9GJD0VhLabFY/KrloJkyL7gOY21xFvmnNqwvH60eOxbVPzlYjaN
 		$foundExpectedJsonData = false;
 		$output
 			->method('writeln')
-			->willReturnCallback(function ($string) use (&$foundExpectedJsonData) {
+			->willReturnCallback(function ($string) use (&$foundExpectedJsonData): void {
 				if (str_contains($string, '"subject":"ParsedSubject"')
 					&& str_contains($string, '"nid":207787')
 					&& str_contains($string, '"type":"PushTestType"')

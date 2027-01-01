@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace OCA\Notifications\Model;
 
 use OCP\AppFramework\Db\Entity;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 
 /**
  *
@@ -40,10 +40,10 @@ class Settings extends Entity {
 	protected $nextSendTime;
 
 	public function __construct() {
-		$this->addType('userId', Types::STRING);
-		$this->addType('batchTime', Types::INTEGER);
-		$this->addType('lastSendId', Types::BIGINT);
-		$this->addType('nextSendTime', Types::INTEGER);
+		$this->addType('userId', ColumnType::String);
+		$this->addType('batchTime', ColumnType::Integer);
+		$this->addType('lastSendId', ColumnType::Bigint);
+		$this->addType('nextSendTime', ColumnType::Integer);
 	}
 
 	public function asArray(): array {

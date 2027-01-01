@@ -10,7 +10,7 @@ namespace OCA\Notifications\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -32,40 +32,40 @@ class Version6000Date20251112110000 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('notifications_webpush')) {
 			$table = $schema->createTable('notifications_webpush');
-			$table->addColumn('id', Types::BIGINT, [
+			$table->addColumn('id', ColumnType::Bigint, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'length' => 4,
 			]);
 			// uid+token identifies a device
-			$table->addColumn('uid', Types::STRING, [
+			$table->addColumn('uid', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('token', Types::BIGINT, [
+			$table->addColumn('token', ColumnType::Bigint, [
 				'default' => 0,
 			]);
-			$table->addColumn('endpoint', Types::STRING, [
+			$table->addColumn('endpoint', ColumnType::String, [
 				'notnull' => true,
 				'length' => 767,
 			]);
-			$table->addColumn('ua_public', Types::STRING, [
+			$table->addColumn('ua_public', ColumnType::String, [
 				'notnull' => true,
 				'length' => 128,
 			]);
-			$table->addColumn('auth', Types::STRING, [
+			$table->addColumn('auth', ColumnType::String, [
 				'notnull' => true,
 				'length' => 32,
 			]);
-			$table->addColumn('app_types', Types::STRING, [
+			$table->addColumn('app_types', ColumnType::String, [
 				'notnull' => true,
 				'length' => 256,
 			]);
-			$table->addColumn('activated', Types::BOOLEAN, [
+			$table->addColumn('activated', ColumnType::Boolean, [
 				'notnull' => false,
 				'default' => false
 			]);
-			$table->addColumn('activation_token', Types::STRING, [
+			$table->addColumn('activation_token', ColumnType::String, [
 				'notnull' => true,
 				'length' => 36
 			]);

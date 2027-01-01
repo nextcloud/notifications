@@ -22,9 +22,9 @@ use OCP\Http\Client\IClientService;
 
 class WebPushClient {
 	/** Most connections curl opens to one push service host while flushing a batch */
-	private const MAX_HOST_CONNECTIONS = 16;
+	private const int MAX_HOST_CONNECTIONS = 16;
 	/** Most connections curl opens in total while flushing a batch */
-	private const MAX_TOTAL_CONNECTIONS = 64;
+	private const int MAX_TOTAL_CONNECTIONS = 64;
 
 	private WebPush $client;
 	/** @psalm-var array{publicKey: string, privateKey: string, subject: string} */

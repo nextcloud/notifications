@@ -10,7 +10,7 @@ namespace OCA\Notifications\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -28,55 +28,55 @@ class Version2004Date20190107135757 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('notifications')) {
 			$table = $schema->createTable('notifications');
-			$table->addColumn('notification_id', Types::INTEGER, [
+			$table->addColumn('notification_id', ColumnType::Integer, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('app', Types::STRING, [
+			$table->addColumn('app', ColumnType::String, [
 				'notnull' => true,
 				'length' => 32,
 			]);
-			$table->addColumn('user', Types::STRING, [
+			$table->addColumn('user', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('timestamp', Types::INTEGER, [
+			$table->addColumn('timestamp', ColumnType::Integer, [
 				'notnull' => true,
 				'length' => 4,
 				'default' => 0,
 			]);
-			$table->addColumn('object_type', Types::STRING, [
+			$table->addColumn('object_type', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('object_id', Types::STRING, [
+			$table->addColumn('object_id', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('subject', Types::STRING, [
+			$table->addColumn('subject', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('subject_parameters', Types::TEXT, [
+			$table->addColumn('subject_parameters', ColumnType::Text, [
 				'notnull' => false,
 			]);
-			$table->addColumn('message', Types::STRING, [
+			$table->addColumn('message', ColumnType::String, [
 				'notnull' => false,
 				'length' => 64,
 			]);
-			$table->addColumn('message_parameters', Types::TEXT, [
+			$table->addColumn('message_parameters', ColumnType::Text, [
 				'notnull' => false,
 			]);
-			$table->addColumn('link', Types::STRING, [
+			$table->addColumn('link', ColumnType::String, [
 				'notnull' => false,
 				'length' => 4000,
 			]);
-			$table->addColumn('icon', Types::STRING, [
+			$table->addColumn('icon', ColumnType::String, [
 				'notnull' => false,
 				'length' => 4000,
 			]);
-			$table->addColumn('actions', Types::TEXT, [
+			$table->addColumn('actions', ColumnType::Text, [
 				'notnull' => false,
 			]);
 			$table->setPrimaryKey(['notification_id']);
