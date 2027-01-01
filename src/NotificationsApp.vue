@@ -20,7 +20,7 @@
 		</template>
 
 		<!-- Notifications list content -->
-		<div class="notification-container">
+		<div v-if="open || hasOpened" class="notification-container">
 			<transition name="fade" mode="out-in">
 				<transition-group
 					v-if="notifications.length > 0"
@@ -122,6 +122,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { listen } from '@nextcloud/notify_push'
 import { generateOcsUrl, generateUrl, imagePath } from '@nextcloud/router'
+import { defineAsyncComponent } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcHeaderMenu from '@nextcloud/vue/components/NcHeaderMenu'
@@ -130,7 +131,6 @@ import IconClose from 'vue-material-design-icons/Close.vue'
 import IconCogOutline from 'vue-material-design-icons/CogOutline.vue'
 import IconMessageOutline from 'vue-material-design-icons/MessageOutline.vue'
 import IconNotification from './Components/IconNotification.vue'
-import NotificationItem from './Components/NotificationItem.vue'
 import {
 	getNotificationsData,
 	setCurrentTabAsActive,
@@ -173,7 +173,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcHeaderMenu,
-		NotificationItem,
+		NotificationItem: defineAsyncComponent(() => import('./Components/NotificationItem.vue')),
 	},
 
 	setup() {
@@ -236,6 +236,7 @@ export default {
 			pushEndpoints: null,
 
 			open: false,
+			hasOpened: false,
 
 			/** Highest notification ID seen when the popup was last opened; items above this are "new" */
 			lastOpenMaxId: 0,
@@ -352,6 +353,8 @@ export default {
 		},
 
 		async onOpen() {
+			this.hasOpened = true
+
 			// Capture the current max ID before fetching so newly arrived items are marked "new"
 			this.lastOpenMaxId = this.notifications.reduce((max, n) => Math.max(max, n.notificationId), 0)
 
