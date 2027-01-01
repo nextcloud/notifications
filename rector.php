@@ -22,7 +22,7 @@ return RectorConfig::configure()
 	->withSkipPath(__DIR__ . '/tests/Integration/vendor')
 	->withPhpSets(php83: true)
 	->withSets([
-		PHPUnitSetList::PHPUNIT_120,
+		PHPUnitSetList::COMPOSER_BASED,
 		NextcloudSets::NEXTCLOUD_35,
 	])
 	->withTypeCoverageLevel(0);
