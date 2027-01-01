@@ -395,9 +395,7 @@ class EndpointControllerTest extends TestCase {
 
 	#[DataProvider(methodName: 'dataGetNotificationNoId')]
 	public function testGetNotificationNoId(string $apiVersion, bool $hasNotifiers, int $id, bool $called, ?NotificationNotFoundException $notification): void {
-		if ($notification === null) {
-			$notification = $this->createMock(INotification::class);
-		}
+		$notification ??= $this->createMock(INotification::class);
 		$controller = $this->getController();
 
 		$this->manager->expects($this->once())

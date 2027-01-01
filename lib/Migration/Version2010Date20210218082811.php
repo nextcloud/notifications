@@ -11,7 +11,7 @@ namespace OCA\Notifications\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -38,41 +38,41 @@ class Version2010Date20210218082811 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('notifications_pushhash')) {
 			$table = $schema->createTable('notifications_pushhash');
-			$table->addColumn('id', Types::INTEGER, [
+			$table->addColumn('id', ColumnType::Integer, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('uid', Types::STRING, [
+			$table->addColumn('uid', ColumnType::String, [
 				'notnull' => true,
 				'length' => 64,
 			]);
-			$table->addColumn('token', Types::INTEGER, [
+			$table->addColumn('token', ColumnType::Integer, [
 				'notnull' => true,
 				'length' => 4,
 				'default' => 0,
 			]);
-			$table->addColumn('deviceidentifier', Types::STRING, [
+			$table->addColumn('deviceidentifier', ColumnType::String, [
 				'notnull' => true,
 				'length' => 128,
 			]);
-			$table->addColumn('devicepublickey', Types::STRING, [
+			$table->addColumn('devicepublickey', ColumnType::String, [
 				'notnull' => true,
 				'length' => 512,
 			]);
-			$table->addColumn('devicepublickeyhash', Types::STRING, [
+			$table->addColumn('devicepublickeyhash', ColumnType::String, [
 				'notnull' => true,
 				'length' => 128,
 			]);
-			$table->addColumn('pushtokenhash', Types::STRING, [
+			$table->addColumn('pushtokenhash', ColumnType::String, [
 				'notnull' => true,
 				'length' => 128,
 			]);
-			$table->addColumn('proxyserver', Types::STRING, [
+			$table->addColumn('proxyserver', ColumnType::String, [
 				'notnull' => true,
 				'length' => 256,
 			]);
-			$table->addColumn('apptype', Types::STRING, [
+			$table->addColumn('apptype', ColumnType::String, [
 				'notnull' => true,
 				'length' => 32,
 				'default' => 'unknown',
