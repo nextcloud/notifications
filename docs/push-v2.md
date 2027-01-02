@@ -73,7 +73,8 @@ In order to find out if notifications support push on the server you can run a r
             ...
             "devices",
             "object-data",
-            "delete"
+            "delete",
+            "photos"
           ]
         }
       }
@@ -143,6 +144,20 @@ In case of `400` the following `message` can appear in the body:
 | `INVALID_PROXY_SERVER`   | The proxy server was not a valid https URL.                                                                  |
 
 
+
+### Notifications per app
+
+The server recognises the app by the user agent of this request, and picks the devices for each notification accordingly:
+
+| App                  | User agent                                      | Receives                                                                                 |
+|----------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|
+| Nextcloud Talk       | `Mozilla/5.0 ({{platform}}) Nextcloud-Talk v…`  | Notifications of Talk only                                                               |
+| Nextcloud Photos     | `Mozilla/5.0 ({{platform}}) Nextcloud-Photos/…` | Notifications of the `photos` app only                                                   |
+| Files and other apps | any other                                       | All notifications except the ones of Talk. If the user has no Talk device, those as well |
+
+Requests to delete all notifications are sent to every device.
+
+A server that knows the Photos app has the capability `notifications` > `push` > `photos`. Without it, the Photos app would receive the notifications of all apps, so it should not register there.
 
 ## Unsubscribing at the Nextcloud server
 

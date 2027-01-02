@@ -471,6 +471,52 @@ FwIDAQAB
 		$this->assertSame($payload, $response->getData());
 	}
 
+	public static function dataRegisterDeviceAppType(): array {
+		return [
+			['Mozilla/5.0 (iOS) Nextcloud-Photos/1.0', 'photos'],
+			['Mozilla/5.0 (macOS) Nextcloud-Photos/1.0.1', 'photos'],
+			['Mozilla/5.0 (iOS) Nextcloud-iOS/7.0.0', 'nextcloud'],
+			['Mozilla/5.0 (Android) Nextcloud-android/3.30.0', 'nextcloud'],
+			['Mozilla/5.0 (iOS) Nextcloud-Talk v22.0.0', 'talk'],
+			['Mozilla/5.0 (Android) Nextcloud-Talk v22.0.0', 'talk'],
+			['Mozilla/5.0 (iOS) Nextcloud-PhotosBackup/1.0', 'unknown'],
+			['Something else Mozilla/5.0 (iOS) Nextcloud-Photos/1.0', 'unknown'],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataRegisterDeviceAppType')]
+	public function testRegisterDeviceAppType(string $userAgent, string $appType): void {
+		$controller = $this->getController([
+			'savePushToken',
+		]);
+
+		$this->request->method('isUserAgent')
+			->willReturnCallback(static fn (array $patterns): bool => array_filter($patterns, static fn (string $pattern): bool => preg_match($pattern, $userAgent) === 1) !== []);
+		$this->userSession->method('getUser')
+			->willReturn($this->createStub(IUser::class));
+		$this->session->method('get')
+			->with('token-id')
+			->willReturn(23);
+		$this->tokenProvider->method('getTokenById')
+			->willReturn($this->createStub(IToken::class));
+		$this->hostValidator->method('isValid')
+			->willReturn(true);
+
+		$key = $this->createMock(Key::class);
+		$key->method('getPrivate')
+			->willReturn(self::$userPrivateKey);
+		$this->identityProof->method('getKey')
+			->willReturn($key);
+
+		$controller->expects($this->once())
+			->method('savePushToken')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $appType)
+			->willReturn(true);
+
+		$response = $controller->registerDevice(str_repeat('a', 128), self::$devicePublicKey, 'https://localhost/');
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
 	public function testRegisterIsRateLimited(): void {
 		$attributes = (new \ReflectionMethod(PushController::class, 'registerDevice'))->getAttributes(UserRateLimit::class);
 		$this->assertCount(1, $attributes);
