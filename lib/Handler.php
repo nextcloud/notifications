@@ -297,6 +297,26 @@ class Handler {
 	}
 
 	/**
+	 * Return the ids of the notifications matching the given Notification, newest first
+	 *
+	 * @return list<int>
+	 */
+	public function getIds(INotification $notification, int $limit = 25): array {
+		$sql = $this->connection->getQueryBuilder();
+		$sql->select('notification_id')
+			->from('notifications')
+			->orderBy('notification_id', 'DESC')
+			->setMaxResults($limit);
+
+		$this->sqlWhere($sql, $notification);
+		$result = $sql->executeQuery();
+		$ids = array_map(intval(...), $result->fetchFirstColumn());
+		$result->closeCursor();
+
+		return $ids;
+	}
+
+	/**
 	 * Add where statements to a query builder matching the given notification
 	 */
 	protected function sqlWhere(IQueryBuilder $sql, INotification $notification) {

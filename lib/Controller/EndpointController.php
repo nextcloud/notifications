@@ -20,9 +20,12 @@ use OCA\Notifications\TokenScopes;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\RequestHeader;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -35,6 +38,7 @@ use OCP\Notification\INotification;
 use OCP\Notification\NotificationPreloadReason;
 use OCP\UserStatus\IManager as IUserStatusManager;
 use OCP\UserStatus\IUserStatus;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-import-type NotificationsNotification from ResponseDefinitions
@@ -42,6 +46,14 @@ use OCP\UserStatus\IUserStatus;
  */
 #[TokenScope(scope: TokenScopes::NOTIFICATIONS_READ)]
 class EndpointController extends OCSController {
+	/**
+	 * Seconds after which the notifications of an unchanged list are prepared again
+	 */
+	protected const int PREPARED_LIFETIME = 300;
+
+	/** Contains the ETags of the lists that were prepared recently */
+	protected readonly ICache $preparedCache;
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -53,8 +65,11 @@ class EndpointController extends OCSController {
 		protected IUserStatusManager $userStatusManager,
 		protected ClientService $clientService,
 		protected Push $push,
+		ICacheFactory $cacheFactory,
+		protected LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
+		$this->preparedCache = $cacheFactory->createDistributed('notifications_prepared');
 	}
 
 	/**
@@ -64,12 +79,14 @@ class EndpointController extends OCSController {
 	 * @param string $app Limit notifications to a given app
 	 * @param string $objectType Limit notifications to a given object type
 	 * @param string $objectId Limit notifications to a given object (only considered when object type is also provided)
-	 * @return DataResponse<Http::STATUS_OK, list<NotificationsNotification>, array{'X-Nextcloud-User-Status': string}>|DataResponse<Http::STATUS_NO_CONTENT, null, array{X-Nextcloud-User-Status: string}>
+	 * @return DataResponse<Http::STATUS_OK, list<NotificationsNotification>, array{'X-Nextcloud-User-Status': string}>|DataResponse<Http::STATUS_NO_CONTENT, null, array{X-Nextcloud-User-Status: string}>|DataResponse<Http::STATUS_NOT_MODIFIED, null, array{}>
 	 *
 	 * 200: Notifications returned
 	 * 204: No app uses notifications
+	 * 304: Notifications did not change since the given ETag
 	 */
 	#[NoAdminRequired]
+	#[RequestHeader(name: 'if-none-match', description: 'ETag of the last response, to only receive the notifications when they changed')]
 	#[ApiRoute(verb: 'GET', url: '/api/{apiVersion}/notifications', requirements: ['apiVersion' => '(v1|v2)'])]
 	public function listNotifications(string $apiVersion, string $app = '', string $objectType = '', string $objectId = ''): DataResponse {
 		$userStatus = $this->userStatusManager->getUserStatuses([
@@ -97,6 +114,16 @@ class EndpointController extends OCSController {
 		}
 		if ($objectType !== '') {
 			$filter->setObject($objectType, $objectId === '' ? Handler::FILTER_OBJECT_TYPE_ONLY : $objectId);
+		}
+
+		if ($apiVersion !== 'v1' && $this->canBeNotModified()) {
+			$knownETag = trim($this->request->getHeader('if-none-match'), ' "');
+			if ($this->preparedCache->get($knownETag) === true
+				&& hash_equals($this->generateETag($this->handler->getIds($filter)), $knownETag)) {
+				$response = new DataResponse(null, Http::STATUS_NOT_MODIFIED, $headers);
+				$response->setETag($knownETag);
+				return $response;
+			}
 		}
 
 		$language = $this->l10nFactory->getUserLanguage($user);
@@ -134,9 +161,10 @@ class EndpointController extends OCSController {
 			$this->manager->flush();
 		}
 
-		$eTag = $this->generateETag($notificationIds);
 		$response = new DataResponse($data, Http::STATUS_OK, $headers);
 		if ($apiVersion !== 'v1') {
+			$eTag = $this->generateETag($notificationIds);
+			$this->rememberPrepared($eTag);
 			$response->setETag($eTag);
 		}
 		return $response;
@@ -291,12 +319,31 @@ class EndpointController extends OCSController {
 	}
 
 	/**
+	 * OCS v1 always responds with status code 200, so the body has to be complete
+	 */
+	protected function canBeNotModified(): bool {
+		return $this->request->getHeader('if-none-match') !== ''
+			&& str_ends_with($this->request->getScriptName(), '/ocs/v2.php');
+	}
+
+	/**
+	 * Failures are only logged, the list is then prepared again with the next request
+	 */
+	protected function rememberPrepared(string $eTag): void {
+		try {
+			$this->preparedCache->set($eTag, true, self::PREPARED_LIFETIME);
+		} catch (\Exception $e) {
+			$this->logger->warning('Could not remember that the notifications were prepared', ['exception' => $e]);
+		}
+	}
+
+	/**
 	 * Get an ETag for the notification ids
 	 *
-	 * @return string
+	 * @param list<int> $notificationIds
 	 */
-	protected function generateETag(array $notifications): string {
-		return md5(json_encode($notifications, JSON_THROW_ON_ERROR));
+	protected function generateETag(array $notificationIds): string {
+		return md5(json_encode($notificationIds, JSON_THROW_ON_ERROR));
 	}
 
 	/**
