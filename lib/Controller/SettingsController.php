@@ -79,7 +79,11 @@ class SettingsController extends OCSController {
 	#[OpenAPI(scope: OpenAPI::SCOPE_ADMINISTRATION)]
 	#[ApiRoute(verb: 'POST', url: '/api/{apiVersion}/settings/admin', requirements: ['apiVersion' => '(v2)'])]
 	public function admin(int $batchSetting, string $soundNotification, string $soundTalk, string $webpushEnabled, string $webpushBrowsersEnabled): DataResponse {
+		$oldBatchSetting = $this->appConfig->getAppValueInt('setting_batchtime');
 		$this->appConfig->setAppValueInt('setting_batchtime', $batchSetting);
+		if ($batchSetting !== $oldBatchSetting && $batchSetting !== Settings::EMAIL_SEND_OFF) {
+			$this->settingsMapper->resetNextSendTimeOfDefaultUsers();
+		}
 		$this->appConfig->setAppValueBool('sound_notification', $soundNotification === 'yes');
 		$this->appConfig->setAppValueBool('sound_talk', $soundTalk === 'yes');
 		$this->appConfig->setAppValueBool('webpush_enabled', $webpushEnabled === 'yes');

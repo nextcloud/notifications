@@ -62,7 +62,7 @@ class MailNotifications {
 	 * @param int $sendTime
 	 */
 	public function sendEmails(int $batchSize, int $sendTime): void {
-		$userSettings = $this->settingsMapper->getUsersByNextSendTime($batchSize);
+		$userSettings = $this->settingsMapper->getUsersByNextSendTime($batchSize, $sendTime);
 
 		if (empty($userSettings)) {
 			return;
