@@ -486,8 +486,8 @@ class Push {
 
 		$userKey = $this->keyManager->getKey($user);
 
-		$this->printInfo('Private user key size: ' . strlen((string)$userKey->getPrivate()));
-		$this->printInfo('Public user key size: ' . strlen((string)$userKey->getPublic()));
+		$this->printInfo('Private user key size: ' . strlen($userKey->getPrivate()));
+		$this->printInfo('Public user key size: ' . strlen($userKey->getPublic()));
 
 		$this->printInfo('');
 		$this->printInfo('Found ' . count($devices) . ' devices registered for push notifications');
@@ -811,8 +811,7 @@ class Push {
 		if ($e instanceof ServerException) {
 			// Server responded with 5xx
 			$response = $e->getResponse();
-			$body = $response->getBody()->getContents();
-			$error = \is_string($body) ? mb_strcut($body, 0, self::MAX_PROXY_ERROR_LENGTH) : ('no reason given (' . $response->getStatusCode() . ')');
+			$error = mb_strcut($response->getBody()->getContents(), 0, self::MAX_PROXY_ERROR_LENGTH);
 
 			$this->log->debug('Could not send notification to push server [{url}]: {error}', [
 				'error' => $error,

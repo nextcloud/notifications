@@ -13,12 +13,14 @@
 	<projectFiles>
 		<directory name="lib" />
 		<ignoreFiles>
+			<directory name="lib/autoload" />
 			<directory name="lib/Vendor" />
 			<directory name="vendor" />
 			<directory name="vendor-bin/nextcloud-ocp" />
 		</ignoreFiles>
 	</projectFiles>
 	<extraFiles>
+		<directory name="lib/autoload" />
 		<directory name="lib/Vendor" />
 		<directory name="vendor" />
 		<directory name="vendor-bin/nextcloud-ocp" />
@@ -31,7 +33,12 @@
 	</issueHandlers>
 	<stubs>
 		<file name="tests/stubs/guzzlehttp_curl_multi_handler.php" />
+		<file name="tests/stubs/guzzlehttp_exceptions.php" />
+		<file name="tests/stubs/oc.php" />
 		<file name="tests/stubs/oc_authentication_events.php" />
+		<file name="tests/stubs/oc_authentication_token.php" />
 		<file name="tests/stubs/oc_hooks_emitter.php" />
+		<file name="tests/stubs/oc_security_identityproof.php" />
+		<file name="tests/stubs/symfony_uid.php" />
 	</stubs>
 </psalm>
