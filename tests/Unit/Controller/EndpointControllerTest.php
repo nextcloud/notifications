@@ -14,6 +14,7 @@ use OCA\Notifications\Exceptions\NotificationNotFoundException;
 use OCA\Notifications\Handler;
 use OCA\Notifications\Push;
 use OCA\Notifications\Service\ClientService;
+use OCA\Notifications\Service\PreparedNotificationCache;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -40,6 +41,7 @@ class EndpointControllerTest extends TestCase {
 	protected ITimeFactory&MockObject $timeFactory;
 	protected ClientService&MockObject $clientService;
 	protected Push&MockObject $push;
+	protected PreparedNotificationCache&MockObject $preparedCache;
 	protected EndpointController $controller;
 
 	protected function setUp(): void {
@@ -55,6 +57,7 @@ class EndpointControllerTest extends TestCase {
 		$this->timeFactory = $this->createMock(ITimeFactory::class);
 		$this->clientService = $this->createMock(ClientService::class);
 		$this->push = $this->createMock(Push::class);
+		$this->preparedCache = $this->createMock(PreparedNotificationCache::class);
 
 		$this->session->expects($this->any())
 			->method('getUser')
@@ -78,6 +81,7 @@ class EndpointControllerTest extends TestCase {
 				$this->userStatusManager,
 				$this->clientService,
 				$this->push,
+				$this->preparedCache,
 			);
 		}
 
@@ -93,6 +97,7 @@ class EndpointControllerTest extends TestCase {
 				$this->userStatusManager,
 				$this->clientService,
 				$this->push,
+				$this->preparedCache,
 			])
 			->onlyMethods($methods)
 			->getMock();
@@ -252,6 +257,72 @@ class EndpointControllerTest extends TestCase {
 		$this->assertArrayHasKey('ETag', $headers);
 		$this->assertSame($expectedETag, $headers['ETag']);
 		$this->assertSame($expectedData, $response->getData());
+	}
+
+	public static function dataListNotificationsReusePrepared(): array {
+		return [
+			'complete list' => ['', '', 1],
+			'filtered by app' => ['activity', '', 0],
+			'filtered by object type' => ['', 'activity_notification', 0],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataListNotificationsReusePrepared')]
+	public function testListNotificationsReusePrepared(string $app, string $objectType, int $expectedWrites): void {
+		$getNotification = function (string $app, string $subject, int $maxAge): INotification&MockObject {
+			$notification = $this->createMock(INotification::class);
+			$notification->method('getApp')->willReturn($app);
+			$notification->method('getParsedSubject')->willReturn($subject);
+			$notification->method('getParsedMaxAge')->willReturn($maxAge);
+			$notification->method('getDateTime')->willReturn(new \DateTime('@900'));
+			return $notification;
+		};
+		$notifications = [
+			4 => $getNotification('activity', 'known', 300),
+			3 => $getNotification('activity', 'reusable', 300),
+			2 => $getNotification('spreed', 'known', 300),
+			1 => $getNotification('spreed', 'once', 0),
+		];
+		$known = [
+			5 => ['expires' => 1100, 'timestamp' => 900, 'data' => ['notification_id' => 5, 'app' => 'activity', 'subject' => 'not listed', 'shouldNotify' => true]],
+			4 => ['expires' => 1100, 'timestamp' => 900, 'data' => ['notification_id' => 4, 'app' => 'activity', 'subject' => 'known', 'shouldNotify' => false]],
+			3 => ['expires' => 1100, 'timestamp' => 800, 'data' => ['notification_id' => 3, 'app' => 'activity', 'subject' => 'same id before a restore', 'shouldNotify' => true]],
+			2 => ['expires' => 1200, 'timestamp' => 900, 'data' => ['notification_id' => 2, 'app' => 'spreed', 'subject' => 'known', 'shouldNotify' => true]],
+		];
+
+		$this->timeFactory->method('getTime')
+			->willReturn(1000);
+		$this->clientService->method('hasTalkDesktop')
+			->willReturn(true);
+		$this->l10nFactory->method('getUserLanguage')
+			->willReturn('en');
+		$this->handler->method('get')
+			->willReturn($notifications);
+		$this->manager->method('hasNotifiers')
+			->willReturn(true);
+		$this->manager->expects($this->once())
+			->method('preloadDataForParsing')
+			->with([3 => $notifications[3], 1 => $notifications[1]], 'en');
+		$this->manager->expects($this->exactly(2))
+			->method('prepare')
+			->willReturnArgument(0);
+
+		$this->preparedCache->expects($this->once())
+			->method('get')
+			->with('username', 'en', 'v2')
+			->willReturn($known);
+		$this->preparedCache->expects($this->exactly($expectedWrites))
+			->method('set')
+			->with('username', 'en', 'v2', $this->callback(static fn (array $entries): bool => array_keys($entries) === [3, 4, 2]
+				&& $entries[3]['expires'] === 1300
+				&& $entries[3]['timestamp'] === 900
+				&& $entries[3]['data']['subject'] === 'reusable'
+				&& $entries[4] === $known[4]));
+
+		$data = $this->getController()->listNotifications('v2', $app, $objectType)->getData();
+		$this->assertSame([4, 3, 2, 1], array_column($data, 'notification_id'));
+		$this->assertSame(['known', 'reusable', 'known', 'once'], array_column($data, 'subject'));
+		$this->assertSame([true, true, false, false], array_column($data, 'shouldNotify'));
 	}
 
 	public static function dataListNotificationsNoNotifiers(): array {
