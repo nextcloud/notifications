@@ -7,7 +7,6 @@ import { emit } from '@nextcloud/event-bus'
 import { loadState } from '@nextcloud/initial-state'
 import { getLanguage } from '@nextcloud/l10n'
 import { generateFilePath } from '@nextcloud/router'
-import { Howl } from 'howler'
 import { isSafeLink } from '../utils/link.js'
 import BrowserStorage from './BrowserStorage.js'
 
@@ -99,7 +98,9 @@ async function createWebNotification(notification) {
 		}
 	}
 
-	playNotificationSound(notification)
+	playNotificationSound(notification).catch((error) => {
+		console.error('Failed to play notification sound', error)
+	})
 }
 
 /**
@@ -107,9 +108,10 @@ async function createWebNotification(notification) {
  *
  * @param {object} notification notification object
  */
-function playNotificationSound(notification) {
+async function playNotificationSound(notification) {
 	if (notification.app === 'spreed' && notification.objectType === 'call') {
 		if (loadState('notifications', 'sound_talk')) {
+			const { Howl } = await import('howler')
 			const howlPayload = {
 				src: [generateFilePath('notifications', 'img', 'talk.ogg')],
 				html5: true, // to access HTMLAudioElement property 'sinkId'
@@ -132,6 +134,7 @@ function playNotificationSound(notification) {
 			}
 		}
 	} else if (loadState('notifications', 'sound_notification')) {
+		const { Howl } = await import('howler')
 		const sound = new Howl({
 			src: [generateFilePath('notifications', 'img', 'notification.ogg')],
 			volume: 0.5,
