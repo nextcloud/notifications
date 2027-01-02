@@ -484,7 +484,14 @@ class Push {
 			return;
 		}
 
-		$userKey = $this->keyManager->getKey($user);
+		try {
+			$userKey = $this->keyManager->getKey($user);
+		} catch (\Exception $e) {
+			// Must not stop the action that triggered the push, nor the pushes to other users
+			$this->log->error('Could not load the identity key to sign push notifications for user ' . $user->getUID(), ['exception' => $e]);
+			$this->printInfo('<error>Could not load the identity key of the user - no push notifications will be sent to proxy devices</error>');
+			return;
+		}
 
 		$this->printInfo('Private user key size: ' . strlen((string)$userKey->getPrivate()));
 		$this->printInfo('Public user key size: ' . strlen((string)$userKey->getPublic()));
@@ -658,7 +665,13 @@ class Push {
 			return;
 		}
 
-		$userKey = $this->keyManager->getKey($user);
+		try {
+			$userKey = $this->keyManager->getKey($user);
+		} catch (\Exception $e) {
+			// Must not stop the action that triggered the push, nor the pushes to other users
+			$this->log->error('Could not load the identity key to sign push notifications for user ' . $user->getUID(), ['exception' => $e]);
+			return;
+		}
 		foreach ($devices as $device) {
 			$device['token'] = (int)$device['token'];
 			try {

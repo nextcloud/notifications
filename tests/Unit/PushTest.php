@@ -24,6 +24,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Token\IToken as OCPIToken;
 use OCP\Config\IUserConfig;
 use OCP\Config\ValueType;
+use OCP\Files\NotPermittedException;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -475,6 +476,24 @@ class PushTest extends TestCase {
 			->with(23);
 
 		$push->pushToDevice(2018, $notification);
+	}
+
+	public function testProxyPushWithUnreadableKeyIsLogged(): void {
+		$push = $this->getPush(['encryptAndSign', 'encryptAndSignDelete']);
+		$user = $this->createStub(IUser::class);
+		$device = ['proxyserver' => 'proxyserver1', 'token' => 23, 'apptype' => 'other'];
+		$this->keyManager->method('getKey')
+			->willThrowException(new NotPermittedException());
+
+		$push->expects($this->never())
+			->method('encryptAndSign');
+		$push->expects($this->never())
+			->method('encryptAndSignDelete');
+		$this->logger->expects($this->exactly(2))
+			->method('error');
+
+		$push->proxyPushToDevice(2018, $user, [$device], $this->createStub(INotification::class));
+		$push->proxyPushDeleteToDevice('valid', $user, [$device], false, [2018]);
 	}
 
 	public function testProxyPushToDeviceEncryptionError(): void {
