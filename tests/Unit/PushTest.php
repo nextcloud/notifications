@@ -24,6 +24,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Authentication\Token\IToken as OCPIToken;
 use OCP\Config\IUserConfig;
 use OCP\Config\ValueType;
+use OCP\DB\Exception as DBException;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -305,6 +306,222 @@ class PushTest extends TestCase {
 		$push->pushToDevice(2, $notifications['disabled']);
 		$push->pushToDevice(3, $notifications['nodevice']);
 		$push->flushPayloads();
+	}
+
+	protected function getPushForFlush(): Push&MockObject {
+		$push = $this->getPush(['getProxyDevicesForUsers', 'getWebPushDevicesForUsers', 'proxyPushToDevice', 'proxyPushDeleteToDevice', 'sendNotificationsToProxies']);
+
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+		$this->userManager->method('getExistingUser')
+			->willReturn($this->createStub(IUser::class));
+		$push->method('getWebPushDevicesForUsers')
+			->willReturn([]);
+		$push->method('getProxyDevicesForUsers')
+			->willReturnCallback(fn (array $userIds): array => array_fill_keys($userIds, [['proxyserver' => 'proxyserver1', 'token' => 1, 'apptype' => 'talk']]));
+
+		return $push;
+	}
+
+	protected function getParsedNotification(string $userId): INotification {
+		$notification = $this->createStub(INotification::class);
+		$notification->method('getUser')
+			->willReturn($userId);
+		$notification->method('isValidParsed')
+			->willReturn(true);
+		return $notification;
+	}
+
+	public function testFlushPayloadsContinuesAfterFailure(): void {
+		$push = $this->getPushForFlush();
+
+		$pushed = [];
+		$push->method('proxyPushToDevice')
+			->willReturnCallback(function (int $id) use (&$pushed): void {
+				$pushed[] = $id;
+				if ($id === 2) {
+					throw new \RuntimeException('Can not be pushed');
+				}
+			});
+		$deleted = [];
+		$push->method('proxyPushDeleteToDevice')
+			->willReturnCallback(function (string $userId) use (&$deleted): void {
+				$deleted[] = $userId;
+				if ($userId !== 'user3') {
+					throw new \RuntimeException('Can not be pushed');
+				}
+			});
+		$push->expects($this->exactly(2))
+			->method('sendNotificationsToProxies');
+		$this->logger->expects($this->exactly(3))
+			->method('error');
+
+		$push->deferPayloads();
+		$push->pushToDevice(1, $this->getParsedNotification('user1'));
+		$push->pushToDevice(2, $this->getParsedNotification('user2'));
+		$push->pushToDevice(3, $this->getParsedNotification('user3'));
+		$push->pushDeleteToDevice('user1', null);
+		$push->pushDeleteToDevice('user2', [5], 'spreed');
+		$push->pushDeleteToDevice('user3', [6], 'spreed');
+		$push->flushPayloads();
+
+		$this->assertFalse($push->isDeferring());
+		$push->deferPayloads();
+		$push->pushToDevice(4, $this->getParsedNotification('user1'));
+		$push->flushPayloads();
+
+		$this->assertSame([1, 2, 3, 4], $pushed);
+		$this->assertSame(['user1', 'user2', 'user3'], $deleted);
+	}
+
+	public function testFlushPayloadsDatabaseFailureInTransaction(): void {
+		$push = $this->getPushForFlush();
+
+		$exception = new DBException('Can not be loaded');
+		$pushed = [];
+		$push->method('proxyPushToDevice')
+			->willReturnCallback(function (int $id) use (&$pushed, $exception): void {
+				$pushed[] = $id;
+				if ($id === 1) {
+					throw $exception;
+				}
+			});
+		$push->expects($this->never())
+			->method('proxyPushDeleteToDevice');
+		$this->logger->expects($this->never())
+			->method('error');
+
+		$push->deferPayloads();
+		$push->pushToDevice(1, $this->getParsedNotification('user1'));
+		$push->pushToDevice(2, $this->getParsedNotification('user2'));
+		$push->pushDeleteToDevice('user3', null);
+		$push->pushDeleteToDevice('user4', [5], 'spreed');
+		$this->db->beginTransaction();
+		try {
+			$push->flushPayloads();
+			$this->fail('The database failure was not passed on');
+		} catch (DBException $e) {
+			$this->assertSame($exception, $e);
+		} finally {
+			$this->db->rollBack();
+		}
+
+		$this->assertFalse($push->isDeferring());
+		$push->deferPayloads();
+		$push->pushToDevice(3, $this->getParsedNotification('user1'));
+		$push->flushPayloads();
+		$this->assertSame([1, 3], $pushed);
+	}
+
+	public function testFlushPayloadsIgnoresNestedDefer(): void {
+		$push = $this->getPushForFlush();
+
+		$pushed = [];
+		$push->method('proxyPushToDevice')
+			->willReturnCallback(function (int $id) use ($push, &$pushed): void {
+				$pushed[] = $id;
+				$push->deferPayloads();
+			});
+
+		$push->deferPayloads();
+		$push->pushToDevice(1, $this->getParsedNotification('user1'));
+		$push->pushToDevice(2, $this->getParsedNotification('user2'));
+		$push->flushPayloads();
+		$push->pushToDevice(3, $this->getParsedNotification('user1'));
+
+		$this->assertSame([1, 2, 3], $pushed);
+	}
+
+	public function testFlushPayloadsContinuesAfterFailedLookup(): void {
+		$push = $this->getPushForFlush();
+		$this->userStatusManager->method('getUserStatuses')
+			->willReturnCallback(function (array $userIds): array {
+				if (in_array('user2', $userIds, true)) {
+					throw new DBException('Can not be loaded');
+				}
+				return [];
+			});
+
+		$pushed = [];
+		$push->method('proxyPushToDevice')
+			->willReturnCallback(function (int $id) use (&$pushed): void {
+				$pushed[] = $id;
+			});
+
+		foreach ([1, 4] as $firstId) {
+			$push->deferPayloads();
+			foreach (['user1', 'user2', 'user3'] as $i => $userId) {
+				$push->pushToDevice($firstId + $i, $this->getParsedNotification($userId));
+			}
+			$push->flushPayloads();
+			$this->assertFalse($push->isDeferring());
+		}
+
+		$this->assertSame([1, 3, 4, 6], $pushed);
+	}
+
+	public function testFlushPayloadsLoadsManyUsersInChunks(): void {
+		$push = $this->getPushForFlush();
+		$loaded = [];
+		$this->userStatusManager->method('getUserStatuses')
+			->willReturnCallback(function (array $userIds) use (&$loaded): array {
+				$loaded[] = count($userIds);
+				return [];
+			});
+		$push->expects($this->exactly(2))
+			->method('getWebPushDevicesForUsers');
+		$push->expects($this->exactly(2))
+			->method('getProxyDevicesForUsers');
+		$push->expects($this->exactly(1001))
+			->method('proxyPushToDevice');
+
+		$push->deferPayloads();
+		for ($i = 1; $i <= 1001; $i++) {
+			$push->pushToDevice($i, $this->getParsedNotification('user' . $i));
+		}
+		$push->flushPayloads();
+
+		$this->assertSame([1000, 1], $loaded);
+	}
+
+	public function testFilterUsersWithDevices(): void {
+		$push = $this->getPush(['getWebPushDevicesForUsers', 'getProxyDevicesForUsers']);
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(true);
+
+		$push->expects($this->exactly(2))
+			->method('getWebPushDevicesForUsers')
+			->willReturnMap([
+				[['user1', 'user2', '3'], ['user1' => [['uid' => 'user1']]]],
+				[['user4'], []],
+			]);
+		$push->expects($this->exactly(2))
+			->method('getProxyDevicesForUsers')
+			->willReturnMap([
+				[['user1', 'user2', '3'], ['3' => [['uid' => '3']]]],
+				[['user4'], []],
+			]);
+
+		$this->assertSame(['user1', '3'], $push->filterUsersWithDevices(['user1', 'user2', '3']));
+		$this->assertSame([], $push->filterUsersWithDevices(['user4']));
+		// Already loaded
+		$this->assertSame(['user1'], $push->filterUsersWithDevices(['user1', 'user4']));
+	}
+
+	public function testFilterUsersWithDevicesNoInternet(): void {
+		$push = $this->getPush(['getWebPushDevicesForUsers', 'getProxyDevicesForUsers']);
+		$this->config->method('getSystemValueBool')
+			->with('has_internet_connection', true)
+			->willReturn(false);
+
+		$push->expects($this->never())
+			->method('getWebPushDevicesForUsers');
+		$push->expects($this->never())
+			->method('getProxyDevicesForUsers');
+
+		$this->assertSame([], $push->filterUsersWithDevices(['user1']));
 	}
 
 	public function testPushToDeviceNotPrepared(): void {

@@ -20,6 +20,11 @@ use OCP\Notification\INotification;
 class Handler {
 	public const string FILTER_OBJECT_TYPE_ONLY = 'noone-uses-this-objectid-c72c4349-00d9-4376-95c2-b1fc90f668d9';
 
+	/**
+	 * Keeps bulk inserts below 1000 values, which is the lowest limit of the supported databases
+	 */
+	protected const int MAX_ROWS_PER_INSERT = 80;
+
 	public function __construct(
 		protected IDBConnection $connection,
 		protected IManager $manager,
@@ -36,6 +41,69 @@ class Handler {
 		$sql->executeStatement();
 
 		return $sql->getLastInsertId();
+	}
+
+	/**
+	 * Add the notification for each of the given users
+	 *
+	 * @param list<string> $userIds Without duplicates
+	 * @param list<string> $returnIdsFor Users to return the notification ids for
+	 * @return array<int, string> [notification_id => user]
+	 */
+	public function addForUsers(INotification $notification, array $userIds, array $returnIdsFor): array {
+		$values = $this->getInsertValues($notification);
+
+		$this->connection->beginTransaction();
+		try {
+			$sql = $this->connection->getQueryBuilder();
+			$sql->insert('notifications');
+			foreach (array_chunk($userIds, self::MAX_ROWS_PER_INSERT) as $chunk) {
+				foreach ($chunk as $userId) {
+					$sql->addValues(array_map($sql->createNamedParameter(...), ['user' => $userId] + $values));
+				}
+				$sql->executeStatement();
+			}
+
+			$ids = $this->getAddedIds($values, $returnIdsFor);
+		} catch (\Throwable $e) {
+			$this->connection->rollBack();
+			throw $e;
+		}
+		$this->connection->commit();
+
+		return $ids;
+	}
+
+	/**
+	 * Find the rows that were just added by comparing all values, as the ids
+	 * of a bulk insert are not known
+	 *
+	 * @param array<string, string|int> $values
+	 * @param list<string> $userIds
+	 * @return array<int, string> [notification_id => user]
+	 */
+	protected function getAddedIds(array $values, array $userIds): array {
+		$ids = [];
+		foreach (array_chunk($userIds, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$sql = $this->connection->getQueryBuilder();
+			$sql->select('*')
+				->from('notifications')
+				->where($sql->expr()->in('user', $sql->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->orderBy('notification_id', 'ASC');
+			foreach (['object_type', 'timestamp', 'object_id', 'app', 'subject'] as $column) {
+				$sql->andWhere($sql->expr()->eq($column, $sql->createNamedParameter($values[$column])));
+			}
+
+			$result = $sql->executeQuery();
+			while ($row = $result->fetch()) {
+				if (array_diff_assoc($values, $row) === []) {
+					$ids[$row['user']] = (int)$row['notification_id'];
+				}
+			}
+			$result->closeCursor();
+		}
+
+		return array_map(strval(...), array_flip($ids));
 	}
 
 	/**
@@ -334,6 +402,18 @@ class Handler {
 	 * Turn a notification into an input statement
 	 */
 	protected function sqlInsert(IQueryBuilder $sql, INotification $notification) {
+		$sql->setValue('user', $sql->createNamedParameter($notification->getUser()));
+		foreach ($this->getInsertValues($notification) as $column => $value) {
+			$sql->setValue($column, $sql->createNamedParameter($value));
+		}
+	}
+
+	/**
+	 * Get the values of all columns that do not depend on the user
+	 *
+	 * @return array<string, string|int>
+	 */
+	protected function getInsertValues(INotification $notification): array {
 		$actions = [];
 		foreach ($notification->getActions() as $action) {
 			/** @var IAction $action */
@@ -345,18 +425,19 @@ class Handler {
 			];
 		}
 
-		$sql->setValue('app', $sql->createNamedParameter($notification->getApp()))
-			->setValue('user', $sql->createNamedParameter($notification->getUser()))
-			->setValue('timestamp', $sql->createNamedParameter($notification->getDateTime()->getTimestamp()))
-			->setValue('object_type', $sql->createNamedParameter($notification->getObjectType()))
-			->setValue('object_id', $sql->createNamedParameter($notification->getObjectId()))
-			->setValue('subject', $sql->createNamedParameter($notification->getSubject()))
-			->setValue('subject_parameters', $sql->createNamedParameter(json_encode($notification->getSubjectParameters())))
-			->setValue('message', $sql->createNamedParameter($notification->getMessage()))
-			->setValue('message_parameters', $sql->createNamedParameter(json_encode($notification->getMessageParameters())))
-			->setValue('link', $sql->createNamedParameter($notification->getLink()))
-			->setValue('icon', $sql->createNamedParameter($notification->getIcon()))
-			->setValue('actions', $sql->createNamedParameter(json_encode($actions)));
+		return [
+			'app' => $notification->getApp(),
+			'timestamp' => $notification->getDateTime()->getTimestamp(),
+			'object_type' => $notification->getObjectType(),
+			'object_id' => $notification->getObjectId(),
+			'subject' => $notification->getSubject(),
+			'subject_parameters' => (string)json_encode($notification->getSubjectParameters()),
+			'message' => $notification->getMessage(),
+			'message_parameters' => (string)json_encode($notification->getMessageParameters()),
+			'link' => $notification->getLink(),
+			'icon' => $notification->getIcon(),
+			'actions' => (string)json_encode($actions),
+		];
 	}
 
 	/**

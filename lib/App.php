@@ -11,12 +11,13 @@ declare(strict_types=1);
 namespace OCA\Notifications;
 
 use OCA\Notifications\Exceptions\NotificationNotFoundException;
+use OCP\Notification\IBulkApp;
 use OCP\Notification\IDeferrableApp;
 use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class App implements IDeferrableApp {
+class App implements IBulkApp, IDeferrableApp {
 	protected ?int $lastInsertedId = null;
 	public function __construct(
 		protected Handler $handler,
@@ -37,6 +38,16 @@ class App implements IDeferrableApp {
 			$this->push->pushToDevice($this->lastInsertedId, $notification);
 		} catch (NotificationNotFoundException $e) {
 			$this->logger->error('Error while preparing push notification', ['exception' => $e]);
+		}
+	}
+
+	#[\Override]
+	public function notifyUsers(INotification $notification, array $userIds): void {
+		$usersToPush = $this->push->filterUsersWithDevices($userIds);
+		$insertedIds = $this->handler->addForUsers($notification, $userIds, $usersToPush);
+
+		foreach ($insertedIds as $id => $userId) {
+			$this->push->pushToDevice($id, (clone $notification)->setUser($userId));
 		}
 	}
 

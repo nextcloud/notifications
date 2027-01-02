@@ -23,6 +23,7 @@ use OCP\Authentication\Exceptions\InvalidTokenException;
 use OCP\Authentication\Token\IToken;
 use OCP\Config\IUserConfig;
 use OCP\Config\ValueType;
+use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IPromise;
@@ -150,71 +151,138 @@ class Push {
 		return $this->deferPayloads;
 	}
 
+	/**
+	 * Collect all pushes until flushPayloads() is called
+	 *
+	 * Does nothing when pushes are already deferred or are being flushed.
+	 */
 	public function deferPayloads(): void {
+		if ($this->deferPayloads) {
+			return;
+		}
+
 		$this->deferPreparing = true;
 		$this->deferPayloads = true;
 	}
 
+	/**
+	 * Send all collected pushes
+	 *
+	 * A push that can not be prepared is logged and dropped.
+	 *
+	 * @throws DBException When the database fails inside a transaction, the pushes that are not prepared yet are dropped
+	 */
 	public function flushPayloads(): void {
 		$this->deferPreparing = false;
 
-		if (!empty($this->loadDevicesForUsers)) {
-			$this->loadDevicesForUsers = array_unique($this->loadDevicesForUsers);
-			// Add missing web push devices
-			$missingWebPushDevicesFor = array_diff($this->loadDevicesForUsers, array_keys($this->userWebPushDevices));
-			$newUserWebPushDevices = $this->getWebPushDevicesForUsers($missingWebPushDevicesFor);
-			foreach ($missingWebPushDevicesFor as $userId) {
-				$this->userWebPushDevices[$userId] = $newUserWebPushDevices[$userId] ?? [];
-			}
-			// Add missing proxy devices
-			$missingProxyDevicesFor = array_diff($this->loadDevicesForUsers, array_keys($this->userProxyDevices));
-			$newUserProxyDevices = $this->getProxyDevicesForUsers($missingProxyDevicesFor);
-			foreach ($missingProxyDevicesFor as $userId) {
-				$this->userProxyDevices[$userId] = $newUserProxyDevices[$userId] ?? [];
-			}
-			$this->loadEnabledStates(array_filter(
-				$this->loadDevicesForUsers,
-				fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
-			));
-			$this->loadDevicesForUsers = [];
-		}
+		try {
+			$this->logFailure($this->loadUserData(...));
 
-		if (!empty($this->loadStatusForUsers)) {
-			$this->loadStatusForUsers = array_unique($this->loadStatusForUsers);
-			$missingStatusFor = array_diff($this->loadStatusForUsers, array_keys($this->userStatuses));
-			$newUserStatuses = $this->userStatusManager->getUserStatuses($missingStatusFor);
-			foreach ($missingStatusFor as $userId) {
-				$this->userStatuses[$userId] = $newUserStatuses[$userId] ?? null;
-			}
-			$this->loadStatusForUsers = [];
-		}
-
-		if (!empty($this->notificationsToPush)) {
 			foreach ($this->notificationsToPush as $id => $notification) {
-				$this->pushToDevice($id, $notification);
+				$this->logFailure(fn () => $this->pushToDevice($id, $notification));
 			}
-			$this->notificationsToPush = [];
-		}
 
-		if (!empty($this->deleteAllsToPush)) {
 			foreach ($this->deleteAllsToPush as $userId => $bool) {
-				$this->pushDeleteToDevice((string)$userId, null);
+				$this->logFailure(fn () => $this->pushDeleteToDevice((string)$userId, null));
 			}
-			$this->deleteAllsToPush = [];
-		}
 
-		if (!empty($this->deletesToPush)) {
 			foreach ($this->deletesToPush as $userId => $data) {
 				foreach ($data as $app => $notificationIds) {
-					$this->pushDeleteToDevice((string)$userId, $notificationIds, $app);
+					$this->logFailure(fn () => $this->pushDeleteToDevice((string)$userId, $notificationIds, $app));
 				}
 			}
+		} finally {
+			$this->notificationsToPush = [];
+			$this->deleteAllsToPush = [];
 			$this->deletesToPush = [];
+			$this->deferPayloads = false;
 		}
 
-		$this->deferPayloads = false;
 		$this->wpClient->flush(fn ($r) => $this->webPushCallback($r));
 		$this->sendNotificationsToProxies();
+	}
+
+	/**
+	 * @param \Closure(): void $push
+	 * @throws DBException When the database fails inside a transaction, as the transaction may be lost
+	 */
+	protected function logFailure(\Closure $push): void {
+		try {
+			$push();
+		} catch (\Throwable $e) {
+			if ($e instanceof DBException && $this->db->inTransaction()) {
+				throw $e;
+			}
+			$this->log->error('Error while preparing push notification: ' . $e->getMessage(), ['exception' => $e]);
+		}
+	}
+
+	/**
+	 * Load everything about the users of the collected pushes that is needed to send them
+	 */
+	protected function loadUserData(): void {
+		$loadDevicesFor = array_unique($this->loadDevicesForUsers);
+		$loadStatusFor = array_unique($this->loadStatusForUsers);
+		$this->loadDevicesForUsers = [];
+		$this->loadStatusForUsers = [];
+
+		$this->loadDevices($loadDevicesFor);
+		$this->loadEnabledStates(array_filter(
+			$loadDevicesFor,
+			fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+		));
+		$this->loadStatuses($loadStatusFor);
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadStatuses(array $userIds): void {
+		$missing = array_diff($userIds, array_keys($this->userStatuses));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$statuses = $this->userStatusManager->getUserStatuses($chunk);
+			foreach ($chunk as $userId) {
+				$this->userStatuses[$userId] = $statuses[$userId] ?? null;
+			}
+		}
+	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	protected function loadDevices(array $userIds): void {
+		$missing = array_diff($userIds, array_keys($this->userWebPushDevices));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$devices = $this->getWebPushDevicesForUsers($chunk);
+			foreach ($chunk as $userId) {
+				$this->userWebPushDevices[$userId] = $devices[$userId] ?? [];
+			}
+		}
+
+		$missing = array_diff($userIds, array_keys($this->userProxyDevices));
+		foreach (array_chunk($missing, IQueryBuilder::MAX_IN_PARAMETERS) as $chunk) {
+			$devices = $this->getProxyDevicesForUsers($chunk);
+			foreach ($chunk as $userId) {
+				$this->userProxyDevices[$userId] = $devices[$userId] ?? [];
+			}
+		}
+	}
+
+	/**
+	 * @param list<string> $userIds
+	 * @return list<string>
+	 */
+	public function filterUsersWithDevices(array $userIds): array {
+		if (!$this->config->getSystemValueBool('has_internet_connection', true)) {
+			return [];
+		}
+
+		$this->loadDevices($userIds);
+
+		return array_values(array_filter(
+			$userIds,
+			fn (string $userId): bool => !empty($this->userWebPushDevices[$userId]) || !empty($this->userProxyDevices[$userId]),
+		));
 	}
 
 	/**
